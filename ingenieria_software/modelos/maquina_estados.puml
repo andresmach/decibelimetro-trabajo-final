@@ -1,31 +1,34 @@
 @startuml maquina_estados
-' Máquina de estados de la capa de aplicación del firmware
+' Máquina de estados de la capa de aplicación (T_APP) — Capítulo 2, Tabla 2.13 y Figura 2.6
 [*] --> INICIO
-INICIO --> REPOSO : autodiagnóstico OK
+INICIO --> REPOSO : autodiagnóstico OK / cargar configuración; confirmar imagen nueva
 INICIO --> ERROR : falla micrófono / DSP
+REPOSO : entry / escribir factor o L_piso pendiente (partición cal)
 REPOSO --> CALIBRANDO : calibrar / reiniciar filtros, descartar 0,5 s
-CALIBRANDO --> REPOSO : lectura estable y confirmada / guardar factor (NVS)
+CALIBRANDO --> REPOSO : lectura estable y confirmada / factor pendiente de escritura
 CALIBRANDO --> REPOSO : inestable o cancelar / descartar
-REPOSO --> ESPERA : medir / candado PM, habilitar canal
-ESPERA --> MIDIENDO : fin de 3 s / INICIAR (sin reiniciar filtros)
+REPOSO --> ESPERA : medir / candado PM, habilitar canal, crear sesión
+ESPERA --> MIDIENDO : fin de 3 s / acumular sin reiniciar filtros
 ESPERA --> REPOSO : detener / deshabilitar canal
 MIDIENDO --> MIDIENDO : desborde DMA / marcar «con pérdidas»
-MIDIENDO --> RESULTADO : fin de integración / evaluar ISO, guardar sesión
+MIDIENDO --> RESULTADO : fin de integración / evaluar ISO; T_STOR escribe el registro y calcula el código
 MIDIENDO --> REPOSO : detener / guardar sesión interrumpida
-RESULTADO --> REPOSO : aceptar o timeout 60 s
+RESULTADO --> REPOSO : aceptar o 60 s / liberar candado
 REPOSO --> MIDIENDO_PISO : medir piso de ruido (técnico)
-MIDIENDO_PISO --> REPOSO : fin 60 s y confirmado / guardar L_piso (NVS)
+MIDIENDO_PISO --> REPOSO : fin 60 s y confirmado / L_piso pendiente de escritura
 MIDIENDO_PISO --> REPOSO : cancelar / descartar
 REPOSO --> ACTUALIZANDO : OTA (técnico)
 ACTUALIZANDO --> INICIO : imagen válida / reiniciar
 ACTUALIZANDO --> REPOSO : imagen corrupta o sin firma / descartar
 ACTUALIZANDO --> REPOSO : 30 s sin datos / abortar
-INICIO --> INICIO : verificación pendiente fallida / revertir
+INICIO --> INICIO : imagen pendiente y autodiagnóstico fallido / revertir
 ERROR --> INICIO : reintentar
 state "Cualquier estado" as ANY
 ANY --> APAGADO : batería crítica (VSYS ≤ 3,50 V) / cerrar archivos, liberar POWER_HOLD
-REPOSO --> APAGADO : pulsación larga / cerrar archivos, liberar POWER_HOLD
+REPOSO --> APAGADO : pulsación larga
+RESULTADO --> APAGADO : pulsación larga
+ERROR --> APAGADO : pulsación larga
 ANY --> INICIO : falla fatal o TWDT / volcado de memoria, reinicio
-note right of MIDIENDO : escrituras en flash/OTA rechazadas\nen ESPERA, MIDIENDO, CALIBRANDO, MIDIENDO_PISO
+note right of MIDIENDO : escrituras en flash/OTA rechazadas en ESPERA, MIDIENDO,\nCALIBRANDO, MIDIENDO_PISO, RESULTADO y ERROR
 APAGADO --> [*]
 @enduml

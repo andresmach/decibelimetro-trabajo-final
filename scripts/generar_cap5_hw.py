@@ -48,7 +48,7 @@ add([H1('Siglas y convenciones'),
          ['FMEA', 'Análisis de modos de falla y efectos', 'PFM', 'Modulación por frecuencia de pulsos (carga liviana)'],
          ['BOM', 'Lista de materiales', 'PSRAM', 'RAM externa del módulo']],
         [1300, 3119, 1300, 3118], size=17),
-     P('Los identificadores RD, EN, CU, D3.x y D4.x remiten al anteproyecto, al anexo de Ingeniería de Software y a '
+     P('Los identificadores RD, EN, CU, D3.x y D4.x remiten al anteproyecto, al Capítulo 2 (Ingeniería de Software) y a '
        'los Capítulos 3 y 4; las pruebas nuevas son **PU-HW-xx**, los hallazgos **H5.x** y las decisiones **D5.x**. '
        '**Todos los consumos son supuestos** tomados de hojas de datos o de práctica habitual, elegidos del lado '
        'conservador; se reemplazan por mediciones (PU-HW-02, EN-07). Los números de parte son candidatos que se '

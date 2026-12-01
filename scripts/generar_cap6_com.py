@@ -15,7 +15,7 @@ from cap_common import H1, PB, CAP, KT, CODE, Figuras, ensamblar  # noqa: E402
 
 TPL, FIG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FIGURA = Figuras(FIG, 'C6')
-VERSION = '0.2.1 (revisada con el método Elephant–Goldfish; cambios propagados a los demás documentos)'
+VERSION = '0.2.2 (revisada con el método Elephant–Goldfish; alineada con el Capítulo 2)'
 
 body = []
 add = body.extend
@@ -52,8 +52,8 @@ add([H1('Siglas y convenciones'),
          ['RSSI', 'Potencia de señal recibida', 'dBm / dBi', 'Potencia referida a 1 mW / ganancia de antena'],
          ['FAT', 'Sistema de archivos de la microSD', 'QR', 'Código de barras bidimensional']],
         [1300, 3119, 1300, 3118], size=17),
-     P('Los identificadores RD, EN, CU, HU, D3.x, D4.x y D5.x remiten al anteproyecto, al anexo de Ingeniería de '
-       'Software y a los Capítulos 3 a 5. Las pruebas nuevas son **PU-COM-xx**, los hallazgos **H6.x** y las '
+     P('Los identificadores RD, EN, CU, HU, D3.x, D4.x y D5.x remiten al anteproyecto y a los Capítulos 2 '
+       '(Ingeniería de Software) a 5. Las pruebas nuevas son **PU-COM-xx**, los hallazgos **H6.x** y las '
        'decisiones **D6.x**. Los valores marcados como **supuestos** (ganancias de antena, sensibilidad del '
        'celular, atenuación de la cabina, intervalo de escucha, memoria) se reemplazan por mediciones. Los nombres '
        'de funciones y opciones de configuración corresponden a ESP-IDF 5.4 y se verificaron en su código '
@@ -69,7 +69,7 @@ add([H1('6.1 Enfoque del capítulo'),
        'el instrumento es su propio servidor, sin PC ni infraestructura de red, justificado con cálculos '
        'reproducibles.'),
      H2('Requisitos que condicionan las comunicaciones'),
-     KT(['Requisito', 'Enunciado (anteproyecto y anexo)', 'Consecuencia para las comunicaciones'],
+     KT(['Requisito', 'Enunciado (anteproyecto y Capítulo 2)', 'Consecuencia para las comunicaciones'],
         [['RD-06', 'Indicación actualizada cada ≤ 250 ms en pantalla y en el panel web', 'Período de publicación '
           'de 234,7 ms; latencia de extremo a extremo acotada (sección 6.6)'],
          ['RD-07', '0 desbordes en 8 h; CPU del núcleo DSP ≤ 70 %', 'La red no puede bloquear ni demorar a T_DSP '
@@ -315,6 +315,9 @@ add([H1('6.5 Protocolo de aplicación'),
           '50 sesiones por página; T_XFER'],
          ['GET /api/v1/sesiones/{id} y …/informe', 'Todos', 'Detalle e informe HTML imprimible (CU-05, HU-08)',
           'Incluye el CRC-32 del archivo de sesión; T_XFER'],
+         ['GET /api/v1/sesiones/{id}/verificacion?c=…', 'Todos', 'Verificación de un informe (CU-11, HU-17)',
+          'Recalcula el código sobre los bytes guardados; responde «coincide» o «no coincide» con los datos '
+          'registrados; solo lectura'],
          ['GET /api/v1/export.csv?desde=…&hasta=…', 'Todos', 'Exportación (CU-09, HU-12)', 'Una fila por sesión y '
           'una columna por banda, transferida en bloques; T_XFER'],
          ['POST /api/v1/login/desafio y /login', 'Técnico', 'Autenticación (sección 6.7)', 'Devuelve un token de '
@@ -463,6 +466,10 @@ add([H1('6.7 Seguridad'),
           '(fuerza la verificación previa del navegador)', 'Bajo'],
          ['Contenido almacenado', 'Lectura de la flash por USB (contraseña, K)', 'Fuera del alcance del '
           'prototipo; en producción, cifrado de la flash y arranque seguro', 'Documentado'],
+         ['Informe emitido', 'Alteración del informe impreso o del PDF; registro reescrito en la microSD por '
+          'quien tiene el equipo', 'Código de verificación sobre los bytes del registro inmutable; resumen de '
+          'cada PDF y copia original de cada sesión en el servidor, con alarma si una sesión sincronizada cambia '
+          '(Capítulo 2, D2.3)', 'Medio: sin firma por equipo no hay no repudio; papel verificado por comparación'],
          ['Privacidad', 'Datos personales en las sesiones', 'Sin pacientes; el operador se registra con '
           'iniciales [13]', 'Bajo']],
         [1600, 2100, 3000, 2137], size=16),
@@ -598,13 +605,19 @@ add([H1('6.10 Integración con el servidor de gestión'),
        'la PC se conecta al punto de acceso, pide GET /api/v1/sesiones?cursor=… desde la última sesión '
        'sincronizada y descarga cada sesión cerrada con su CRC-32. El identificador de sesión combina el '
        'identificador del equipo y un contador persistente (que se escribe en NVS al volver a REPOSO), de modo '
-       'que una sesión repetida no se duplica. El servidor **no recalcula niveles**: guarda el L_eq por banda y el '
+       'que una sesión repetida no se duplica. El servidor guarda los **bytes originales** de cada sesión, que son '
+       'inmutables (Capítulo 2, D2.4), y si una sesión ya sincronizada reaparece con otro contenido conserva la '
+       'copia original y registra una **alarma de integridad**; esa copia es la base de la verificación de '
+       'informes por un auditor (CU-11), que por eso se recomienda hacer en el servidor. El registro incluye '
+       'las condiciones aplicadas (calibración, límites, piso, C_b, tiempo de integración, versión de firmware y '
+       'marca de hora no confirmada). El servidor **no recalcula niveles**: guarda el L_eq por banda y el '
        'veredicto que emitió el equipo, y si alguna vez promedia sesiones lo hace en energía. El puente serie, la '
        'simulación de estados y la copia de los límites (H6.2, H6.3, H6.5) desaparecen. El informe se genera en '
        'el equipo como HTML imprimible y, si el servidor está disponible, también en PDF. Una PC con una sola '
        'interfaz Wi-Fi pierde internet mientras está conectada al equipo; con Ethernet y Wi-Fi a la vez, no.'),
-     P('**Decisión D6.8:** el servidor de gestión sincroniza por consulta incremental e idempotente y no '
-       'recalcula niveles ni veredictos. Junto con D4.7, corrige H6.1.')])
+     P('**Decisión D6.8:** el servidor de gestión sincroniza por consulta incremental e idempotente, guarda los '
+       'bytes originales de cada sesión con alarma de integridad y no recalcula niveles ni veredictos. Junto '
+       'con D4.7, corrige H6.1.')])
 
 # ───────────── 6.11 ─────────────
 add([H1('6.11 Buses internos'),
@@ -662,6 +675,9 @@ add([H1('6.12 Plan de verificación'),
          ['PU-COM-12', 'Historial con 1000 sesiones: paginación y filtro por cabina; informe HTML; CSV',
           'Lista completa y ordenada; informe con los campos de HU-08; CSV con una fila por sesión y una columna '
           'por banda; CRC correcto', 'RD-09 · CU-05, CU-06, CU-09 · HU-08, HU-09, HU-12'],
+         ['PU-COM-13', 'Verificación de informes: informe válido; identificador o código alterado; PDF con un valor '
+          'modificado; sesión alterada en la microSD después de sincronizar', '«Coincide» con datos idénticos; '
+          '«No coincide» en el 100 % de los alterados; alarma de integridad', 'RD-14 · CU-11, CU-12 · HU-17 · D2.3'],
          ['EN-07', 'Autonomía con 4 clientes recibiendo', 'Ver anteproyecto', 'RD-08 · D6.2'],
          ['EN-09', 'Piso de ruido con Wi-Fi activo e inactivo, con 4 clientes recibiendo', 'Diferencia ≤ 1 dB',
           'D6.2 · Ambiente']],
@@ -687,8 +703,8 @@ add([H1('6.13 Conclusiones y decisiones'),
           'fábrica', 'RD-11 y HU-11', 'PU-COM-08, EN-10'],
          ['D6.7', 'Hora desde el navegador con reglas; RTC por I2C con respaldo (Cap. 5)', 'Fechas válidas '
           'para RD-09 y RD-10 sin internet', 'PU-COM-10'],
-         ['D6.8', 'Servidor de gestión por consulta incremental, sin recalcular', 'Con D4.7, elimina el sesgo de '
-          'H6.1', 'PU-COM-11']],
+         ['D6.8', 'Servidor de gestión por consulta incremental, sin recalcular; copia original y alarma de integridad', 'Con D4.7, elimina el sesgo de '
+          'H6.1', 'PU-COM-11, PU-COM-13']],
         [700, 3600, 2800, 1737], size=16),
      CAP('Tabla 6.16. Decisiones de diseño del capítulo y su verificación.'),
      H2('Pendientes'),
@@ -712,7 +728,10 @@ add([H1('6.13 Conclusiones y decisiones'),
           'por operación, marco regulatorio; PU-COM-12 y casos nuevos; citas, siglas y figuras separadas. '
           'Registro: revision_egm/registro_cap6_v0.2.md.'],
          ['0.2.1', 'Aprobación del autor: RTC incorporado al hardware (Capítulo 5 v0.2.1); cambios propagados al '
-          'anteproyecto, al anexo de Ingeniería de Software v0.5 y a los Capítulos 4 (v0.2.2) y 5.']],
+          'anteproyecto, al anexo de Ingeniería de Software v0.5 y a los Capítulos 4 (v0.2.2) y 5.'],
+         ['0.2.2', 'Alineación con el Capítulo 2: recurso de verificación de informes (CU-11); sincronización con '
+          'bytes originales y alarma de integridad (D6.8, CU-12); activo «informe emitido» en el modelo de '
+          'amenazas; prueba PU-COM-13; referencias al Capítulo 2 en lugar del anexo.']],
         [1100, 7737], size=17),
      H1('Referencias del capítulo'),
      *[P(r, size=20, align='left') for r in [

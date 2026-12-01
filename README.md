@@ -12,8 +12,8 @@ revisores independientes sin contexto previo); los registros de cada revisión e
 | Carpeta / archivo | Contenido |
 |---|---|
 | `Anteproyecto_Decibelimetro_Octavas_Machtey.docx` | Anteproyecto sobre la plantilla de la carrera |
-| `ingenieria_software/` | Anexo de Ingeniería de Software (casos de uso, historias de usuario, FSM, trazabilidad) y modelos PlantUML |
-| `capitulos/` | Cap. 3 DSP · Cap. 4 Sistemas operativos de tiempo real · Cap. 5 Diseño de hardware · Cap. 6 Comunicaciones |
+| `ingenieria_software/modelos/` | Modelos PlantUML (casos de uso y máquina de estados) del Capítulo 2 |
+| `capitulos/` | Cap. 2 Ingeniería de Software · Cap. 3 DSP · Cap. 4 Sistemas operativos de tiempo real · Cap. 5 Diseño de hardware · Cap. 6 Comunicaciones |
 | `dsp/` | Diseño y verificación del banco de filtros (GNU Octave + paquete signal), coeficientes `octave_coeffs.h` |
 | `rtos/` | Análisis temporal y simulaciones del firmware (Python) |
 | `hw/` | Potencia, autonomía, carga, rizado, térmica y masa (Python) |
@@ -38,7 +38,8 @@ convertir a PDF). Desde la raíz del repositorio:
 # Documentos
 T=plantilla/ModeloAnteproyecto.docx
 python3 -I scripts/generar_anteproyecto.py $T figuras/diagrama_bloques.png Anteproyecto_Decibelimetro_Octavas_Machtey.docx
-python3 -I scripts/generar_ing_software.py $T figuras/casos_de_uso.png ingenieria_software/Ingenieria_Software_Casos_de_Uso_HU.docx
+python3 -I scripts/diagrama_cap2.py figuras && for f in figuras/cap2_*.svg; do convert -density 110 $f ${f%.svg}.png; done
+python3 -I scripts/generar_cap2_is.py $T figuras capitulos/Cap2_Ingenieria_Software.docx   # verifica la trazabilidad
 python3 -I scripts/generar_cap3_dsp.py $T figuras capitulos/Cap3_DSP_Banco_Octavas.docx
 python3 -I scripts/generar_cap4_rtos.py $T figuras capitulos/Cap4_RTOS_Firmware.docx
 python3 -I scripts/generar_cap5_hw.py $T figuras capitulos/Cap5_Hardware.docx
@@ -51,12 +52,12 @@ Los documentos se editan en los scripts, no en los `.docx`.
 
 | Documento | Versión |
 |---|---|
-| Anteproyecto | alineado con los Cap. 3 a 6 |
-| Anexo de Ingeniería de Software | 0.5 |
+| Anteproyecto | alineado con los Cap. 2 a 6 (558 h) |
+| Cap. 2 — Ingeniería de Software | 0.2 (reemplaza al anexo de IS v0.5, retirado) |
 | Cap. 3 — DSP | 0.2 |
-| Cap. 4 — Tiempo real | 0.2.2 |
+| Cap. 4 — Tiempo real | 0.2.3 |
 | Cap. 5 — Hardware | 0.2.1 |
-| Cap. 6 — Comunicaciones | 0.2.1 |
+| Cap. 6 — Comunicaciones | 0.2.2 |
 
 ## Aviso
 

@@ -1,0 +1,1295 @@
+                           Universidad Nacional de Entre Ríos
+                                  Facultad de Ingeniería
+                         Especialización en Sistemas Embebidos
+
+
+
+                                     Capítulo 2
+                           Ingeniería de Software
+  Requisitos, casos de uso, historias de usuario, modelado UML,
+       trazabilidad, gestión ágil y gestión de configuración
+
+Analizador autónomo de ruido ambiente por bandas de octava para la verificación
+                 de cabinas audiométricas según ISO 8253-1
+
+
+
+
+Autor: Andrés Machtey
+Director propuesto: Esp. Víctor Valotto (FIUNER)
+Versión: 0.1 (borrador para revisión Elephant–Goldfish) · Diciembre de 2026
+Material reproducible: scripts/generar_cap2_is.py, scripts/diagrama_cap2.py e
+ingenieria_software/modelos/
+Siglas y convenciones
+      Sigla                 Significado                     Sigla                Significado
+               Lenguaje unificado de modelado
+UML                                                   EA            Enterprise Architect (Sparx Systems)
+               (OMG, v2.5.1)
+               Especificación de requisitos de                      Prioridad: Must / Should / Could /
+ERS                                                   MoSCoW
+               software                                             Won't
+               Independiente, negociable, valiosa,                  Definición de «listo para empezar» / de
+INVEST                                                DoR / DoD
+               estimable, pequeña, verificable                      «terminado»
+               Gestión de la configuración del
+SCM                                                   CI            Integración continua
+               software
+               Versionado semántico
+SemVer                                                PR            Pedido de integración (pull request)
+               MAYOR.MENOR.PARCHE
+               Métodos de verificación: inspección,
+IADE                                                  SUS           Escala de usabilidad del sistema
+               análisis, demostración, ensayo
+                                                                    Función de resumen criptográfico de
+FSM            Máquina de estados finitos             SHA-256
+                                                                    256 bits
+
+
+Identificadores. RD = requisito de desempeño (anteproyecto); CU = caso de uso; HU = historia de
+usuario; EN = ensayo; PU = prueba unitaria (PU-DSP, PU-RT, PU-HW y PU-COM de los Capítulos
+3 a 6); D3.x a D6.x = decisiones de los Capítulos 3 a 6. Este capítulo agrega los hallazgos H2.x, las
+decisiones D2.x, el caso de uso CU-11, la historia HU-17 y el requisito propuesto RD-14. «Anexo»
+remite al Anexo de Ingeniería de Software v0.5, que este capítulo consolida.
+
+2.1 Enfoque del capítulo
+Este capítulo analiza el proyecto con las herramientas de la Ingeniería de Software: la
+identificación de interesados y la especificación de requisitos, el modelo de casos de uso,
+las historias de usuario, el modelado UML de la estructura y del comportamiento, la
+trazabilidad hacia la verificación, la gestión ágil del trabajo y la gestión de la configuración
+[1]–[4]. Va antes de los capítulos técnicos porque define qué debe hacer el instrumento y
+cómo se comprueba; los Capítulos 3 a 6 deciden cómo se hace.
+El capítulo parte de dos insumos:
+ • el trabajo práctico de la materia, que modeló «un decibelímetro ISO 8253» con tres
+   actores (técnico, audiólogo y auditor), seis casos de uso, seis historias de usuario y
+   una arquitectura en capas (documento decibelimetro_iso8253_diseno.pdf, pensado
+   para replicarse en Enterprise Architect);
+ • el Anexo de Ingeniería de Software v0.5, escrito junto con el anteproyecto y
+   actualizado con las decisiones de los Capítulos 3 a 6 (10 casos de uso, 16 historias,
+   máquina de estados y matriz de trazabilidad).
+Los dos describen el mismo producto, pero fueron escritos con distinto nivel de detalle y
+en distintos momentos del diseño. La sección 2.2 los compara y registra las diferencias
+como hallazgos; las secciones siguientes presentan un modelo único y alineado, que
+reemplaza al anexo (D2.9).
+Proceso y entregables de Ingeniería de Software
+                                                                                                    Entregable del
+       Actividad                         Técnica                   Producto en este capítulo
+                                                                                                         plan
+                          Interesados, entrevistas, análisis del
+Elicitación                                                        Tabla 2.3                       E1
+                          prototipo previo
+                          Requisitos de calidad (RD) + casos       Tablas 2.4 a 2.7, sección
+Especificación                                                                                     E1
+                          de uso; atributos ISO/IEC 25010          2.4
+Validación de             Criterios de IEEE 29148 (necesario,
+                                                                   Hallazgos H2.9 a H2.11          E1
+requisitos                no ambiguo, verificable…)
+                          UML 2.5: casos de uso, dominio,
+                                                                   Figuras 2.1 a 2.3, Tabla
+Modelado                  componentes, despliegue, estados,                                        E1
+                                                                   2.13
+                          secuencia
+                          Historias, puntos, MoSCoW, sprints
+Planificación ágil                                                 Sección 2.8                     E1 (plan), E3–E5
+                          de dos semanas
+Trazabilidad y            Matriz bidireccional; modelo en V;
+                                                                   Sección 2.7                     E1, E6
+verificación              métodos IADE
+Gestión de                Git, SemVer, CI, líneas base y
+                                                                   Sección 2.9                     E3–E7
+configuración             control de cambios
+
+
+          Tabla 2.1. Actividades de Ingeniería de Software aplicadas y su lugar en el plan de trabajo.
+
+
+2.2 Análisis del trabajo de la materia
+La Tabla 2.2 vincula cada elemento del trabajo práctico con el modelo del proyecto. La
+mayoría tiene un equivalente directo; el trabajo práctico aporta el actor Auditor y el caso
+Verificar informe, que el anexo no tenía.
+      Trabajo de la materia                    Modelo del proyecto                             Observación
+                                     Fonoaudiólogo/a (mide, calibra en
+Actor Técnico (calibra, mide,
+                                     campo, informe) y Técnico/a (configura,     Se separan los roles (H2.1)
+emite el informe)
+                                     piso de ruido, OTA)
+Actor Audiólogo (consulta el                                                     Es el mismo profesional; se usa el
+                                     Fonoaudiólogo/a
+historial)                                                                       término de la carrera en Argentina
+Actor Auditor / ente                 Auditor/a (nuevo)                           Se incorpora (D2.1)
+Calibrar equipo (fuente de                                                       Equivalente; se agrega el
+                                     CU-01 Calibrar instrumento
+referencia)                                                                      calibrador como actor (H2.5)
+Medir cabina (bandas de octava)      CU-02 Medir cabina                          Equivalente
+Comparar contra límites ISO          CU-03 Evaluar conformidad, «include»        Equivalente; se agrega la regla de
+8253 «include»                       de CU-02                                    piso de ruido (D3.8)
+                                     Guardar: paso 7 de CU-02. Informe: CU-
+Generar y guardar informe PDF                                                    Se corrige la relación (H2.2)
+                                     05, «extend» de CU-02 y CU-06
+Consultar historial de la cabina     CU-06 Consultar historial                   Equivalente
+Verificar informe de certificación   CU-11 Verificar informe (nuevo,
+                                                                                 Se corrige la relación (H2.3)
+«extend»                             independiente)
+                                                                                 Faltaban en el trabajo práctico
+—                                    CU-04, CU-07, CU-08, CU-09, CU-10
+                                                                                 (H2.4)
+                                     HU-03, HU-01, HU-02, HU-08, HU-09,          Criterios cuantificados (H2.6; Tabla
+HU1 a HU6
+                                     HU-17                                       2.10)
+
+
+         Tabla 2.2. Correspondencia entre el trabajo práctico de la materia y el modelo del proyecto.
+  ID                       Hallazgo                               Consecuencia                        Tratamiento
+         El técnico hace todo: calibra, mide y emite   La interfaz se diseñaría para un      Dos actores con
+         el informe. El anteproyecto define como       experto; EN-11 (usabilidad con        generalización: el técnico
+H2.1
+         usuario primario al fonoaudiólogo/a, sin      fonoaudiólogos/as) no tendría         hereda los casos del
+         formación en acústica                         caso de uso que lo respalde           fonoaudiólogo (D2.1)
+         La leyenda indica que «el informe incluye     Con «include» no se puede emitir      Guardar es un paso de CU-02;
+         la medición»: generar el informe tendría      el informe de una sesión anterior;    el informe es un «extend»
+H2.2
+         que volver a medir. «Generar y guardar»       guardar la sesión parecería           opcional de CU-02 y CU-06
+         junta dos objetivos                           opcional                              (D2.2)
+         «Verificar informe» es un «extend» de         Un «extend» se inserta en el flujo
+                                                                                             Caso de uso independiente
+H2.3     «Generar informe», pero lo ejecuta otro       del caso base; aquí no hay punto
+                                                                                             CU-11 (D2.3)
+         actor, en otro momento y con otro objetivo    de extensión
+         Faltan el tiempo real en el celular, la       Cinco funciones decididas en los
+                                                                                             Se toman del anexo (CU-04,
+H2.4     configuración, la OTA, la exportación y el    Capítulos 3, 4 y 6 no tendrían
+                                                                                             CU-07 a CU-10)
+         piso de ruido                                 requisito de origen
+         No se modelan los actores no humanos          Las interfaces externas quedan        Se modelan como actores
+H2.5
+         (calibrador, servidor de gestión)             implícitas                            secundarios
+         Criterios de aceptación no verificables:                                            Criterios Dado / Cuando /
+                                                       No se pueden convertir en
+H2.6     «tolerancia definida», «sin pérdida de                                              Entonces con valores (Tabla
+                                                       ensayos
+         muestras», «el PDF se genera»                                                       2.10)
+                                                       Contradice D3.1 y D3.3
+         La arquitectura del trabajo práctico
+                                                       (Butterworth N = 4, multitasa) y el
+         menciona «filtros biquad por banda», un                                             Vista de componentes
+H2.7                                                   Capítulo 6 (Wi-Fi, HTTP,
+         «driver de ADC» y, como protocolos, solo                                            alineada (Figura 2.3)
+                                                       WebSocket); el ICS-43434 es
+         I2S, SPI e I2C
+                                                       digital
+         Las historias no tienen prioridad ni          No se pueden planificar               MoSCoW y puntos de historia
+H2.8
+         estimación                                    iteraciones                           (sección 2.8)
+
+
+                              Tabla 2.3. Hallazgos en el trabajo práctico de la materia.
+
+El trabajo práctico acierta en lo esencial: el objetivo del sistema, las siete bandas de 125
+Hz a 8 kHz, la comparación con la norma como parte obligatoria de la medición y la
+necesidad de que un tercero pueda confiar en el informe. Esto último no estaba en el
+anexo y es la principal incorporación de este capítulo.
+
+2.3 Interesados y requisitos
+Interesados
+          Interesado                            Interés principal                              Cómo participa
+                                  Saber, antes de cada audiometría, si la          Actor primario; relevamiento (tarea
+Fonoaudiólogo/a
+                                  cabina cumple; equipo simple y portátil          1.1); prueba de usabilidad EN-11
+                                  Calibrar, configurar y mantener;                 Actor; revisión de CU-07, CU-08 y
+Técnico/a o ingeniería clínica
+                                  diagnosticar fallas                              CU-10
+Auditor/a (calidad del servicio   Confiar en que el informe corresponde a          Actor de CU-11; valida el formato del
+o ente acreditador)               una medición real con calibración vigente        informe
+Responsable del servicio de       Historial de cabinas; costo; evidencia para      Usuario del servidor de gestión
+audiometría                       auditorías                                       (opcional)
+                                                                                   Revisión de cada incremento (sección
+Director del trabajo final        Calidad técnica y cumplimiento del plan
+                                                                                   2.8)
+                                  Código mantenible, verificable y                 Dueño del producto y equipo de
+Desarrollador (autor)
+                                  reproducible                                     desarrollo
+
+
+                                          Tabla 2.4. Interesados del proyecto.
+Requisitos funcionales y de calidad
+El proyecto separa dos clases de requisitos. Los funcionales —lo que el sistema hace
+para cada actor— se especifican como casos de uso (sección 2.4), al estilo de Use-Case
+2.0 [5]: cada caso es un requisito funcional con sus escenarios. Los de calidad o
+desempeño —cuán bien lo hace— son los RD-xx del anteproyecto, cuantificados y
+verificables con un ensayo. La Tabla 2.5 los clasifica según el modelo de calidad de
+ISO/IEC 25010 [6] y asigna a cada uno un método de verificación.
+                                                                                              Verificació
+  Requisito             Enunciado resumido                 Característica ISO/IEC 25010                       Ensayo
+                                                                                                   n
+                L_eq simultáneo en 7 bandas (125 Hz       Adecuación funcional
+RD-01                                                                                             E            EN-05
+                – 8 kHz)                                  (corrección)
+                                                          Adecuación funcional
+RD-02           Filtros dentro de IEC 61260-1 clase 2                                           A+E            EN-01
+                                                          (corrección)
+                                                          Adecuación funcional
+RD-03           Ruido propio ≥ 5 dB bajo el límite ISO                                            E            EN-02
+                                                          (corrección)
+                Hasta ≥ 100 dB SPL; linealidad ±1,0       Adecuación funcional
+RD-04                                                                                             E            EN-04
+                dB                                        (corrección)
+                                                          Adecuación funcional
+RD-05           Exactitud a 1 kHz ±0,5 dB tras calibrar                                           E            EN-03
+                                                          (corrección)
+                Integración 10–120 s; indicación cada     Eficiencia de desempeño
+RD-06                                                                                           A+E            EN-06
+                ≤ 250 ms                                  (tiempo)
+                                                          Eficiencia de desempeño
+RD-07           0 desbordes en 8 h; CPU DSP ≤ 70 %                                              A+E            EN-06
+                                                          (recursos); fiabilidad
+                                                          Eficiencia de desempeño
+RD-08           Autonomía ≥ 8 h; carga ≤ 4 h                                                    A+E            EN-07
+                                                          (recursos)
+                ≥ 1000 sesiones, sin corrupción ante
+RD-09                                                     Fiabilidad (tolerancia a fallas)        E            EN-08
+                cortes
+                Calibración persistente con fecha y
+RD-10                                                     Fiabilidad; adecuación funcional      D+E            EN-03
+                vencimiento
+                                                          Mantenibilidad (modificabilidad);
+RD-11           OTA con reversión automática                                                      E            EN-10
+                                                          fiabilidad
+                Guardado −10 a 50 °C; consumo             Fiabilidad; portabilidad
+RD-12                                                                                           A+E            EN-12
+                apagado ≤ 100 µA                          (adaptabilidad)
+RD-13           Caída de 1 m en el estuche                Fiabilidad (madurez)                    E            EN-13
+                Punto de acceso propio; panel,
+Interfaz                                                  Usabilidad; compatibilidad            D+E            EN-11
+                historial, informe
+                WPA2/WPA3, PIN de técnico, OTA            Seguridad (confidencialidad,
+Seguridad                                                                                        I+E             —
+                firmada                                   integridad)
+                Informe verificable (sección 2.4, CU-     Seguridad (integridad, no
+RD-14 (prop.)                                                                                   D+E         EN-14 (prop.)
+                11)                                       repudio)
+
+
+ Tabla 2.5. Requisitos de calidad: característica de ISO/IEC 25010 y método de verificación (I inspección, A
+                                    análisis, D demostración, E ensayo).
+
+Validación de los requisitos
+Se revisó cada requisito con los criterios de IEEE 29148 [1] para un requisito individual
+(necesario, apropiado, no ambiguo, completo, singular, factible, verificable, correcto y
+conforme) y para el conjunto (completo, consistente, factible y acotado). Los RD-01 a RD-
+13 son verificables y tienen un ensayo asociado. Se encontraron tres problemas:
+  ID                           Hallazgo                        Criterio           Tratamiento propuesto
+        RD-06 y RD-08 enuncian dos requisitos cada uno                    Mantener el número y separar en RD-
+H2.9    (tiempo de integración y actualización; autonomía   Singular      06a/b y RD-08a/b en la ERS (E1), para
+        y carga)                                                          que cada ensayo verifique uno solo
+        Las filas «Interfaz», «Ambiente» y «Seguridad» no                 Numerarlas como RD-15 (interfaz), RD-
+H2.10   tienen identificador; sus exigencias están          Trazable      16 (ambiente) y RD-17 (seguridad) en la
+        dispersas en el anteproyecto y en el Capítulo 6                   ERS (pendiente de aprobación)
+        Ningún requisito exige que un tercero pueda
+                                                            Completo      Requisito propuesto RD-14 y caso de uso
+H2.11   comprobar el informe; el trabajo práctico sí lo
+                                                            (conjunto)    CU-11
+        pedía
+
+
+                            Tabla 2.6. Hallazgos de la validación de los requisitos.
+
+Requisito propuesto RD-14 [FW+SW]: cada informe identifica el equipo (número de
+serie y versión de firmware), la sesión, la calibración y la tabla de límites aplicadas, y lleva
+un código de verificación que permite comprobar, contra el registro del equipo o del
+servidor de gestión, que sus datos no fueron modificados. Se verifica con el ensayo
+propuesto EN-14: 20 informes verificados correctamente y 20 informes con un valor
+alterado (un nivel, la fecha o el veredicto) detectados en el 100 % de los casos.
+2.4 Modelo de casos de uso
+Actores
+            Actor                  Tipo                           Descripción y responsabilidades
+                                                  Realiza audiometrías. Verifica la cabina antes de la sesión,
+Fonoaudiólogo/a            Humano, primario       calibra en campo, consulta resultados y obtiene el informe. No
+                                                  necesita formación en acústica.
+                                                  Personal técnico o de ingeniería clínica. Hereda los casos del
+Técnico/a                  Humano, secundario     fonoaudiólogo/a y además configura el instrumento, mide el piso
+                                                  de ruido propio y actualiza el firmware (PIN de 6 dígitos).
+                                                  Responsable de calidad del servicio o evaluador de un ente
+                                                  acreditador. Comprueba que un informe corresponde a una
+Auditor/a                  Humano, secundario
+                                                  sesión registrada y que la calibración estaba vigente. Solo
+                                                  lectura, sin PIN.
+                                                  Fuente de 94 dB SPL a 1 kHz (IEC 60942) que se acopla al
+Calibrador acústico        Dispositivo externo
+                                                  micrófono durante la calibración.
+                                                  Aplicación Python (FastAPI) que consulta las sesiones nuevas
+                           Sistema externo,
+Servidor de gestión                               con un cursor, mantiene el historial central, genera el PDF y
+                           opcional
+                                                  permite verificar informes sin acceso al equipo.
+
+
+                                          Tabla 2.7. Actores del sistema.
+
+
+
+
+            Figura 2.1. Diagrama de casos de uso (UML 2.5), generado con scripts/diagrama_cap2.py.
+   ID                     Caso de uso                   Actor principal         Prioridad          Requisitos
+  CU-01      Calibrar instrumento                    Fonoaudiólogo/a              Must        RD-05, RD-10
+                                                                                              RD-01, RD-03, RD-06,
+  CU-02      Medir cabina                            Fonoaudiólogo/a               Must
+                                                                                              RD-07, RD-09
+  CU-03      Evaluar conformidad ISO 8253-1          (incluido)                    Must       RD-01, RD-02, RD-03
+  CU-04      Ver medición en tiempo real             Fonoaudiólogo/a              Should      RD-06
+  CU-05      Generar informe de sesión               Fonoaudiólogo/a              Should      RD-09, RD-14
+  CU-06      Consultar historial                     Fonoaudiólogo/a              Should      RD-09
+  CU-07      Configurar instrumento                  Técnico/a                     Must       RD-06, seguridad
+  CU-08      Actualizar firmware (OTA)               Técnico/a                    Could       RD-11
+  CU-09      Exportar registros                      Fonoaudiólogo/a              Could       RD-09
+  CU-10      Medir piso de ruido propio              Técnico/a                     Must       RD-03
+  CU-11      Verificar informe                       Auditor/a                    Should      RD-14
+
+
+                            Tabla 2.8. Casos de uso, actor principal y prioridad MoSCoW.
+
+Relaciones entre casos de uso
+Las relaciones siguen la semántica de UML 2.5 [3]. «include» se usa cuando el caso
+base siempre ejecuta al incluido: toda medición termina con la evaluación de conformidad
+(CU-02 → CU-03). «extend» se usa para un comportamiento opcional que se inserta en
+un punto de extensión del caso base: al terminar una medición (punto «resultado» de CU-
+02) o al ver una sesión en el historial (punto «detalle» de CU-06), el usuario puede pedir el
+informe (CU-05). La verificación del informe (CU-11) no se inserta en el flujo de nadie: la
+inicia otro actor, en otro momento y con otro objetivo, y por eso es un caso de uso
+independiente (corrige H2.3). Se evitó modelar como casos de uso las funciones internas
+sin actor (filtrar, integrar, guardar), que pertenecen al diseño.
+
+Especificación de los casos de uso
+Cada caso se especifica con la estructura de escenarios de Enterprise Architect:
+precondiciones, disparador, flujo principal numerado, flujos alternativos referidos al paso
+donde se desvían y postcondiciones [4]. Los textos se cargan en la pestaña «Scenarios»
+de cada elemento.
+
+CU-01 — Calibrar instrumento
+Actores                        Fonoaudiólogo/a (o Técnico/a); Calibrador acústico
+                               Ajusta el factor de sensibilidad del sistema para que la banda de 1 kHz indique el
+Descripción
+                               nivel nominal del calibrador.
+                               Equipo encendido hace ≥ 5 min (estabilización térmica). Batería > 20 %. Estado
+Precondiciones
+                               REPOSO.
+Disparador                     El usuario elige «Calibrar» en la pantalla o en el panel web.
+                        1. El sistema solicita colocar el calibrador y confirma el nivel nominal (94,0 dB por
+                        defecto).
+                        2. El usuario acopla el calibrador, lo enciende y confirma.
+                        3. El sistema pasa a CALIBRANDO, reinicia los filtros, descarta 0,5 s y mide durante
+                        5 s la banda de 1 kHz.
+Flujo principal
+                        4. El sistema verifica la estabilidad de la lectura (desvío ≤ 0,2 dB) y calcula el nuevo
+                        factor.
+                        5. El sistema muestra la corrección aplicada y pide confirmación.
+                        6. El usuario confirma; el sistema guarda el factor con fecha y hora en la partición cal
+                        y vuelve a REPOSO.
+                        4a. Lectura inestable o señal ausente: el sistema informa «Calibrador no detectado»,
+                        no modifica el factor y vuelve a REPOSO.
+Flujos alternativos y
+                        4b. Corrección mayor de ±6 dB: el sistema advierte una posible falla del micrófono y
+excepciones
+                        exige la confirmación del Técnico/a.
+                        5a. El usuario cancela: se descarta el nuevo factor.
+Postcondiciones         Factor de calibración vigente y persistente; evento registrado en la microSD.
+Trazabilidad            RD-05, RD-10 · HU-03, HU-04 · D3.5, D6.6 · PU-DSP-03 · EN-03
+
+
+
+CU-02 — Medir cabina
+Actores                 Fonoaudiólogo/a
+                        Mide el L_eq por banda de octava durante el tiempo de integración configurado y
+Descripción
+                        obtiene el veredicto de la cabina.
+                        Calibración vigente (≤ 12 meses) y verificación de campo del día realizada. Piso de
+Precondiciones
+                        ruido propio medido (CU-10). Estado REPOSO.
+Disparador              El usuario presiona «Medir» (botón físico o panel web).
+                        1. El sistema solicita (opcional) el identificador de la cabina y del operador.
+                        2. El usuario coloca el equipo en el punto de medición, cierra la cabina y confirma.
+                        3. El sistema pasa a ESPERA durante 3 s para que se disipe el ruido de
+                        manipulación y luego a MIDIENDO.
+                        4. Cada ≤ 250 ms el sistema actualiza en pantalla y por WebSocket los niveles
+                        parciales por banda.
+Flujo principal         5. Al cumplirse el tiempo de integración, el sistema ejecuta CU-03 «Evaluar
+                        conformidad».
+                        6. El sistema muestra el veredicto y las bandas que no cumplen, y enciende el LED
+                        (verde o rojo). [Punto de extensión «resultado»: CU-05]
+                        7. El sistema guarda la sesión autocontenida (D2.4) con su CRC-32 y su código de
+                        verificación en la microSD, y la deja disponible para la consulta incremental del
+                        servidor de gestión.
+                        1a. Calibración vencida: el sistema avisa y permite medir solo en modo «indicativo»,
+                        que queda marcado en el informe.
+                        1b. Piso de ruido no medido: se usa el piso típico de la hoja de datos y la sesión
+                        queda marcada.
+                        2a. USB conectado: se permite medir; la sesión queda marcada «medida con USB
+                        conectado».
+                        4a. El usuario detiene la medición: la sesión se guarda como «interrumpida», sin
+                        veredicto.
+                        4b. Banda saturada: se marca «saturada» y no cumple.
+Flujos alternativos y
+                        4c. Batería crítica (VSYS ≤ 3,50 V con carga, promedio de 1 s): el sistema cierra y
+excepciones
+                        guarda la sesión y se apaga.
+                        4d. Desborde del anillo DMA: la medición continúa y la sesión se marca «con
+                        pérdidas», con la cantidad de muestras perdidas.
+                        4e. Pedido de escritura en flash (calibración, configuración u OTA): se rechaza hasta
+                        volver a REPOSO.
+                        7a. El servidor de gestión no se conecta: la sesión queda en la microSD hasta la
+                        próxima consulta, sin pérdidas ni duplicados.
+                        7b. microSD ausente o con error: la sesión queda en memoria, se avisa al usuario y
+                        se reintenta la escritura.
+                        Sesión registrada con fecha, cabina, operador, L_eq por banda, veredicto,
+Postcondiciones         calibración, tabla de límites y piso aplicados, versión de firmware, marcas, CRC-32 y
+                        código de verificación.
+                        RD-01, RD-03, RD-06, RD-07, RD-09 · HU-01, HU-02, HU-05, HU-06 · D2.4, D3.5,
+Trazabilidad
+                        D3.8, D4.2, D4.3 · PU-RT-03, PU-RT-06 · EN-05, EN-06
+
+
+
+CU-03 — Evaluar conformidad ISO 8253-1
+Actores                 — (caso incluido por CU-02)
+Descripción             Compara el L_eq de cada banda con la tabla de límites activa.
+                        Existen 7 valores de L_eq, una tabla de límites seleccionada y el piso de ruido propio
+Precondiciones
+                        por banda (L_piso).
+Disparador              Fin del tiempo de integración en CU-02.
+                        1. Para cada banda, el sistema calcula Δ = L_eq − L_piso; si Δ ≥ 10 dB usa el L_eq
+                        sin corrección.
+Flujo principal         2. Para cada banda, el sistema calcula el margen = límite − L_eq.
+                        3. Si todos los márgenes son ≥ 0, el veredicto es APTA; si no, NO APTA.
+                        4. El sistema identifica la banda de menor margen y la informa.
+                        1a. 3 dB ≤ Δ < 10 dB: el sistema resta la energía del piso, evalúa el valor corregido y
+                        marca la banda «corregida».
+Flujos alternativos y
+                        1b. Δ < 3 dB: la banda se informa «< L_det» y cumple, porque RD-03 garantiza
+excepciones
+                        L_piso ≤ límite − 5 dB.
+                        1c. Banda saturada: no cumple.
+Postcondiciones         Veredicto y márgenes por banda asociados a la sesión.
+Trazabilidad            RD-01, RD-02, RD-03 · HU-02 · D3.8 · EN-01, EN-02, EN-05
+
+
+
+CU-04 — Ver medición en tiempo real
+Actores                 Fonoaudiólogo/a
+                        Permite seguir la medición desde fuera de la cabina con un celular o una PC
+Descripción
+                        conectados al Wi-Fi del equipo.
+Precondiciones          Cliente conectado al punto de acceso del instrumento.
+                        El usuario abre la dirección del panel en el navegador (o escanea el código QR de la
+Disparador
+                        etiqueta).
+                        1. El sistema sirve el panel web y abre un canal WebSocket.
+Flujo principal         2. El sistema envía el estado y los niveles por banda en cada actualización.
+                        3. El panel muestra barras por banda frente al límite y el veredicto.
+                        2a. Pérdida de conexión: el panel se reconecta, pide el estado actual y la medición no
+Flujos alternativos y   se ve afectada.
+excepciones             2b. Ya hay 4 clientes conectados: la quinta conexión se cierra con el código 1013 y el
+                        panel lo informa.
+Postcondiciones         Sin cambios de estado en el instrumento.
+Trazabilidad            RD-06 · HU-07 · D6.1, D6.3 · PU-COM-02, PU-COM-03 · EN-06
+
+
+
+CU-05 — Generar informe de sesión
+Actores                 Fonoaudiólogo/a; Servidor de gestión
+Descripción             Produce un informe imprimible de una sesión para adjuntarlo al protocolo audiológico.
+Precondiciones          Existe una sesión finalizada.
+                        El usuario elige «Informe» en el punto «resultado» de CU-02 o en el punto «detalle»
+Disparador
+                        de CU-06.
+                        1. El sistema arma el informe con la cabina, la fecha, el operador, la tabla por banda,
+                        los límites, el veredicto, la calibración aplicada y su vigencia, las marcas de cada
+                        banda («corregida», «< L_det») y de la sesión («indicativa», «con pérdidas»).
+                        2. El sistema agrega el número de serie, la versión de firmware, el identificador de la
+Flujo principal
+                        sesión y el código de verificación, en texto y como código QR.
+                        3. Si el servidor de gestión está disponible, este genera el PDF; si no, el instrumento
+                        sirve una versión HTML imprimible.
+                        4. El usuario descarga o imprime el informe.
+                        1a. Sesión indicativa: el informe lleva la leyenda «Calibración vencida — no válido
+Flujos alternativos y   para certificar».
+excepciones             1b. Sesión interrumpida: el sistema no emite informe de conformidad, solo un
+                        resumen sin veredicto.
+Postcondiciones         Informe disponible; la sesión queda marcada como «informada».
+Trazabilidad            RD-09, RD-14 · HU-08 · D2.2, D2.3 · PU-COM-12 · EN-11, EN-14
+
+
+
+CU-06 — Consultar historial
+Actores                 Fonoaudiólogo/a
+Descripción             Lista las sesiones anteriores filtradas por cabina y por fechas.
+Precondiciones          Existen sesiones guardadas.
+Disparador              El usuario abre «Historial» en el panel web o en el menú local.
+                        1. El sistema lista las sesiones (fecha, cabina, veredicto), en páginas.
+Flujo principal         2. El usuario filtra o selecciona una sesión.
+                        3. El sistema muestra el detalle por banda. [Punto de extensión «detalle»: CU-05]
+Flujos alternativos y   1a. microSD ausente o con error: el sistema informa el problema y muestra solo la
+excepciones             última sesión en memoria.
+Postcondiciones         Sin cambios.
+Trazabilidad            RD-09 · HU-09 · D6.3 · PU-COM-12 · EN-08
+
+
+
+CU-07 — Configurar instrumento
+Actores                 Técnico/a
+                        Ajusta la tabla de límites, el tiempo de integración, la red Wi-Fi (contraseña, canal,
+                        potencia), el PIN, la fecha y hora, el vencimiento de la calibración y las correcciones
+Descripción
+                        del micrófono por banda (C_b); descarga el diagnóstico (desbordes, CPU, pilas,
+                        volcado de memoria).
+Precondiciones          PIN de técnico de 6 dígitos (desafío y respuesta). Estado REPOSO.
+Disparador              El técnico entra a «Configuración».
+                        1. El sistema solicita el PIN y lo valida.
+                        2. El técnico modifica los parámetros.
+Flujo principal         3. El sistema valida los rangos (por ejemplo, integración de 10 a 120 s) y pide
+                        confirmación.
+                        4. El sistema guarda en NVS y registra el cambio.
+                        1a. PIN incorrecto 3 veces: bloqueo de 5 min, global y persistente.
+Flujos alternativos y   2a. Cambio de contraseña o canal del Wi-Fi: se aplica al confirmar y los clientes
+excepciones             deben reconectarse.
+                        3a. Valor fuera de rango: se rechaza indicando el rango válido.
+Postcondiciones         Configuración nueva vigente y registrada. Las sesiones anteriores no cambian (D2.4).
+                        RD-06, seguridad · HU-10 · D3.7, D4.8, D6.5 · PU-RT-09, PU-COM-07 · EN-05, EN-
+Trazabilidad
+                        11
+
+
+
+CU-08 — Actualizar firmware (OTA)
+Actores                 Técnico/a
+Descripción             Carga una nueva imagen de firmware por Wi-Fi.
+Precondiciones          Batería > 50 % o USB conectado. Estado REPOSO. PIN de técnico.
+Disparador              El técnico sube la imagen desde el panel web.
+                        1. El sistema recibe la imagen y la escribe en la partición OTA inactiva.
+                        2. El sistema verifica la integridad y la firma, y marca la partición como de arranque.
+Flujo principal
+                        3. El sistema reinicia y ejecuta un autodiagnóstico (micrófono, microSD, DSP).
+                        4. Si el autodiagnóstico es correcto, confirma la imagen nueva.
+                        1a. 30 s sin recibir datos: se abandona la actualización y se vuelve a REPOSO.
+                        2a. Imagen corrupta o sin firma válida: se descarta y se mantiene la versión actual.
+Flujos alternativos y
+                        3a. Corte durante el autodiagnóstico: el cargador de arranque revierte a la imagen
+excepciones
+                        anterior.
+                        4a. Falla el autodiagnóstico o no se confirma en 60 s: reversión automática.
+Postcondiciones         Firmware actualizado o, ante falla, versión anterior intacta. Calibración conservada.
+Trazabilidad            RD-11 · HU-11 · D4.3, D6.6, D2.8 · PU-RT-05, PU-COM-08 · EN-10
+
+
+
+CU-09 — Exportar registros
+Actores                 Fonoaudiólogo/a
+Descripción             Descarga las sesiones en formato CSV para archivo o análisis.
+Precondiciones          Existen sesiones guardadas.
+Disparador              El usuario elige «Exportar» en el panel web.
+                        1. El usuario selecciona un rango de fechas.
+Flujo principal
+                        2. El sistema genera y descarga el CSV.
+Flujos alternativos y
+                        1a. Rango sin datos: el sistema lo informa.
+excepciones
+Postcondiciones         Archivo CSV descargado; sin cambios en el equipo.
+Trazabilidad            RD-09 · HU-12 · EN-08
+CU-10 — Medir piso de ruido propio
+Actores                 Técnico/a
+                        Mide el ruido propio del instrumento en cada banda y lo guarda como límite de
+Descripción
+                        detección para la regla de piso de CU-03.
+                        PIN de técnico. Micrófono en un recinto aislado o acoplador sellado. Estado
+Precondiciones
+                        REPOSO. Calibración vigente.
+Disparador              El técnico elige «Medir piso de ruido» en el menú de servicio.
+                        1. El sistema pide confirmar que el micrófono está aislado y el Wi-Fi en su estado de
+                        uso normal.
+                        2. El sistema pasa a MIDIENDO_PISO, reinicia los filtros, descarta 0,5 s y mide el
+                        L_eq de cada banda durante 60 s.
+Flujo principal
+                        3. El sistema compara cada valor con el límite ISO correspondiente y muestra el
+                        margen.
+                        4. El técnico confirma; el sistema guarda L_piso por banda con fecha y vuelve a
+                        REPOSO.
+                        3a. Margen menor que 5 dB en alguna banda: el sistema advierte el incumplimiento
+Flujos alternativos y   de RD-03 y, si el técnico confirma, guarda el valor y marca el equipo «fuera de
+excepciones             especificación».
+                        3b. Lectura alta en varias bandas: el sistema sugiere revisar el aislamiento y repetir.
+Postcondiciones         Piso de ruido por banda vigente y persistente; evento registrado en la microSD.
+Trazabilidad            RD-03 · HU-14 · D3.2, D3.8 · EN-02, EN-09
+
+
+
+CU-11 — Verificar informe (nuevo)
+Actores                 Auditor/a; Servidor de gestión (opcional)
+                        Comprueba que un informe emitido corresponde, sin modificaciones, a una sesión
+Descripción
+                        registrada, y que la calibración aplicada estaba vigente en la fecha de la medición.
+                        El auditor tiene el informe (papel o PDF) con su número de serie, identificador de
+Precondiciones          sesión y código de verificación, y acceso de lectura al equipo (Wi-Fi) o al servidor de
+                        gestión que sincronizó la sesión.
+                        El auditor abre «Verificar informe» en el panel o en el servidor y escanea el código
+Disparador
+                        QR del informe (o escribe el identificador y el código).
+                        1. El sistema busca la sesión por su identificador.
+                        2. El sistema recalcula el código de verificación sobre el registro guardado y lo
+                        compara con el del informe.
+Flujo principal         3. El sistema muestra «Coincide» junto con los datos del registro: fecha, cabina, L_eq
+                        y margen por banda, veredicto, marcas, versión de firmware, y fecha y vencimiento
+                        de la calibración aplicada.
+                        4. El auditor compara esos datos con los del informe y da por verificado el informe.
+                        1a. Sesión inexistente (otro equipo, microSD reemplazada o sesión no sincronizada):
+                        el sistema informa «No registrada aquí» e indica el número de serie del equipo
+                        consultado.
+Flujos alternativos y
+                        2a. El código no coincide: el sistema muestra «No coincide» y los datos del registro,
+excepciones
+                        para que el auditor identifique qué cambió.
+                        3a. Sesión indicativa, con pérdidas o con calibración vencida a la fecha de medición:
+                        el sistema lo destaca como «no válida para certificar».
+                        Sin cambios en los datos; la consulta se registra en la microSD (fecha y sesión
+Postcondiciones
+                        consultada).
+Trazabilidad            RD-14 (prop.) · HU-17 · D2.3, D2.4 · PU-COM-13 (prop.) · EN-14 (prop.)
+Código de verificación (D2.3)
+El código es un resumen SHA-256 de la representación canónica del registro de la sesión
+—JSON con las claves en orden fijo, sin espacios y con los niveles redondeados a 0,1 dB,
+tal como se imprimen— truncado a 64 bits y mostrado como 16 caracteres hexadecimales
+en cuatro grupos (por ejemplo, 3F9A-0C27-B4E1-5D8D). El ESP32-S3 tiene un
+acelerador SHA por hardware, de modo que el cálculo al cerrar la sesión es despreciable
+frente a la escritura en la microSD. El CRC-32 de D6.3 se mantiene, porque protege el
+archivo contra errores de almacenamiento; el código protege el informe contra
+transcripciones erróneas y alteraciones.
+Alcance: el código detecta cualquier cambio en el informe impreso o en el PDF, pero no
+impide que alguien con acceso al equipo fabrique un registro falso: para eso haría falta
+firmar el informe con una clave guardada en el equipo (por ejemplo, con el periférico de
+firma digital del ESP32-S3). Esa extensión queda como pendiente (prioridad Won't en esta
+versión), porque exige gestionar una clave por equipo y el modelo de amenazas del
+Capítulo 6 no la justifica para el uso previsto.
+
+Registro de sesión autocontenido (D2.4)
+Para que la verificación tenga sentido, una sesión no puede depender de datos que
+cambian después: si el técnico cambia la tabla de límites o recalibra el equipo (CU-07,
+CU-01), el informe de una sesión anterior debe seguir mostrando lo que se aplicó en su
+momento. Por eso el registro de cada sesión copia la tabla de límites, la corrección de
+calibración con su fecha, el piso de ruido por banda y la versión de firmware vigentes al
+medir. El costo es de unos 200 bytes por sesión, despreciable en la microSD (RD-09). El
+modelo de dominio de la Figura 2.2 refleja esta decisión con las asociaciones «aplicó» y
+«evaluada con».
+2.5 Historias de usuario
+Las historias usan el formato «Como ‹rol› quiero ‹objetivo› para ‹beneficio›» [7] y sus
+criterios de aceptación se escriben como escenarios Dado / Cuando / Entonces, de modo
+que cada criterio se pueda convertir en una prueba. Un caso de uso describe todos los
+escenarios de un objetivo; una historia es una porción planificable de ese objetivo. Por
+eso un caso puede tener varias historias (CU-02: HU-01, HU-05 y HU-06) y hay historias
+sin caso de uso, que provienen de requisitos de calidad (HU-15, HU-16) o de necesidades
+técnicas del desarrollo (HU-13).
+
+Historias del trabajo de la materia
+                                                     Historia del
+ Trabajo práctico         Criterio original                                              Cambio
+                                                      proyecto
+                    «dentro de la tolerancia                         Tolerancia de ±0,5 dB (RD-05); el actor pasa a
+HU1 Calibrar                                     HU-03
+                    definida»                                        ser el fonoaudiólogo/a
+                                                                     Medición de un botón con tiempo configurable;
+HU2 Medir           «sin pérdida de muestras»    HU-01               la pérdida de muestras se verifica en RD-07 (0
+                                                                     desbordes en 8 h)
+                    «cumple / no cumple con su                       Equivalente; se agrega la regla de piso de
+HU3 Comparar                                     HU-02
+                    margen»                                          ruido
+                                                                     El informe es opcional; contenido mínimo
+                    «el PDF se genera y queda
+HU4 Informe                                      HU-08               enumerado; el PDF lo genera el servidor y el
+                    almacenado»
+                                                                     equipo da HTML
+                    «se listan las mediciones
+HU5 Historial                                    HU-09               Equivalente; filtro por cabina
+                    previas»
+                    «muestra identificación,                         Verificación contra el registro con código;
+HU6 Verificar                                    HU-17 (nueva)
+                    calibración y resultado»                         detecta alteraciones
+
+
+                      Tabla 2.9. Historias del trabajo práctico y su versión en el proyecto.
+Pila de historias
+  ID                    Historia                             Criterios de aceptación                 Prior.   Pts    CU
+                                                   Dado el equipo calibrado y en reposo
+         Como fonoaudiólogo/a quiero medir la
+                                                   Cuando presiono «Medir»
+         cabina con un solo botón para
+ HU-01                                             Entonces la medición termina sola al              Must     5     CU-02
+         verificarla antes de cada sesión sin
+         conocimientos de acústica.                cumplirse el tiempo configurado y muestra el
+                                                   veredicto.
+                                                   Dada una medición NO APTA
+         Como fonoaudiólogo/a quiero ver qué
+                                                   Cuando veo el resultado
+ HU-02   bandas no cumplen y por cuánto para                                                         Must     3     CU-03
+         identificar la fuente de ruido.           Entonces cada banda fuera de límite aparece
+                                                   en rojo con su exceso en dB.
+         Como fonoaudiólogo/a quiero verificar     Dado el calibrador de 94 dB acoplado
+         la calibración con el calibrador al       Cuando ejecuto «Calibrar»
+ HU-03                                                                                               Must     5     CU-01
+         inicio de la jornada para confiar en la   Entonces el equipo indica 94,0 ± 0,5 dB y
+         medición.                                 guarda la fecha.
+                                                   Dada una calibración de más de 12 meses
+         Como técnico/a quiero que el equipo
+                                                   Cuando inicio una medición                                       CU-01,
+ HU-04   avise si la calibración anual venció                                                        Should   2
+                                                   Entonces aparece un aviso y el informe                           CU-02
+         para no emitir informes no válidos.
+                                                   queda marcado como «indicativo».
+         Como fonoaudiólogo/a quiero que mi        Dado que presioné «Medir»
+         manipulación al cerrar la cabina no
+ HU-05                                             Cuando cierro la puerta                           Should   1     CU-02
+         afecte la medición para obtener un
+         valor representativo.                     Entonces los primeros 3 s no se integran.
+
+         Como fonoaudiólogo/a quiero usar el       Dada la batería al 100 %
+         equipo una jornada completa sin           Cuando uso el equipo con Wi-Fi activo
+ HU-06                                                                                               Must     3     CU-02
+         cargarlo para no depender de un           Entonces funciona ≥ 8 h y avisa al llegar al 15
+         enchufe.                                  %.
+         Como fonoaudiólogo/a quiero seguir la     Dado mi celular conectado al Wi-Fi del equipo
+         medición desde mi celular fuera de la     Cuando abro el panel
+ HU-07                                                                                               Should   5     CU-04
+         cabina para no ingresar y alterar el      Entonces veo los niveles actualizados cada ≤
+         ruido.                                    250 ms.
+                                                   Dada una sesión finalizada
+         Como fonoaudiólogo/a quiero obtener       Cuando elijo «Informe»
+ HU-08   un informe imprimible para adjuntarlo     Entonces obtengo un documento con fecha,          Should   5     CU-05
+         al protocolo audiológico.                 cabina, tabla por banda, límites, veredicto,
+                                                   calibración y código de verificación.
+                                                   Dadas sesiones guardadas
+         Como fonoaudiólogo/a quiero               Cuando filtro por cabina
+ HU-09   consultar las mediciones anteriores       Entonces veo la lista ordenada por fecha con      Should   3     CU-06
+         de una cabina para ver si empeoró.        su veredicto y el L_eq por banda de cada
+                                                   una.
+                                                   Dado el PIN de técnico
+         Como técnico/a quiero seleccionar la      Cuando cambio la tabla o el tiempo (10–120
+         tabla de límites y el tiempo de           s)
+ HU-10                                                                                               Must     3     CU-07
+         integración para adaptar el equipo a      Entonces el cambio queda guardado y
+         cada condición de la norma.               registrado, y las sesiones anteriores no
+                                                   cambian.
+                                                   Dada una imagen válida
+         Como técnico/a quiero actualizar el       Cuando la cargo por el panel
+ HU-11   firmware sin abrir el equipo para         Entonces el equipo se actualiza y conserva la     Could    8     CU-08
+         corregir errores en campo.                calibración; si la imagen falla, vuelve a la
+                                                   versión anterior.
+                                                   Dado un rango de fechas con datos
+         Como fonoaudiólogo/a quiero exportar      Cuando elijo «Exportar»
+ HU-12                                                                                               Could    2     CU-09
+         las sesiones a CSV para archivarlas.      Entonces descargo un CSV con una fila por
+                                                   sesión y una columna por banda.
+     ID                        Historia                            Criterios de aceptación                    Prior.     Pts         CU
+                                                          Dado un cambio en el código DSP o en la
+                                                          máscara
+               Como desarrollador quiero pruebas          Cuando corre la integración continua (PU-
+                                                                                                                                    —
+ HU-13         automáticas del banco de filtros para      DSP-01)                                             Must        5
+                                                                                                                                (técnica)
+               detectar regresiones en el DSP.            Entonces cada filtro se verifica contra IEC
+                                                          61260-1 y el pipeline falla si el margen es
+                                                          negativo.
+                                                          Dado el micrófono en un recinto aislado
+               Como técnico/a quiero medir y guardar
+                                                          Cuando ejecuto «Medir piso de ruido»
+               el ruido propio del equipo por banda
+ HU-14                                                    Entonces el equipo guarda el piso de cada           Must        3         CU-10
+               para que las bandas cercanas al piso se
+               informen correctamente.                    banda y avisa si alguna queda a menos de 5
+                                                          dB del límite.
+                                                          Dado el equipo apagado 3 meses a
+               Como fonoaudiólogo/a quiero guardar        temperatura ambiente
+               el equipo varios meses sin perder la                                                                             — (RD-
+ HU-15                                                    Cuando lo enciendo                                 Should       3
+               calibración ni los registros para usarlo                                                                          12)
+               de forma esporádica.                       Entonces conserva calibración, configuración
+                                                          y sesiones, y la batería tiene ≥ 50 %.
+               Como fonoaudiólogo/a quiero                Dado el equipo en su estuche
+               trasladar el equipo entre servicios sin    Cuando sufre una caída de 1 m                                         — (RD-
+ HU-16                                                                                                       Should       2
+               que se dañe ni se descalibre para          Entonces sigue funcionando y la verificación                           13)
+               verificar varias cabinas.                  con el calibrador da 94,0 ± 0,5 dB.
+                                                          Dado un informe emitido con su código
+               Como auditor/a quiero comprobar que
+                                                          Cuando lo verifico en el equipo o en el
+               un informe corresponde a una
+                                                          servidor
+ HU-17         medición registrada con calibración                                                           Should       3         CU-11
+               vigente para validar el cumplimiento del   Entonces veo «Coincide» y la calibración
+               servicio.                                  vigente a la fecha; si se alteró un valor del
+                                                          informe, veo «No coincide».
+
+
+
+ Tabla 2.10. Historias de usuario. Puntos de historia en la serie de Fibonacci; total 61 (Must 27, Should 24,
+                                                 Could 10).
+
+Calidad de las historias (INVEST)
+          Criterio                            Evaluación del conjunto                                        Acción
+                          HU-08 y HU-17 dependen de que la sesión guarde el código             HU-01 incluye el registro
+Independiente
+                          (HU-01): dependencia de datos, no de orden de trabajo                autocontenido en su DoD
+                          Los criterios fijan resultados, no soluciones (no se nombra
+Negociable                                                                                     —
+                          WebSocket ni NVS)
+                          HU-13 no aporta valor directo a un usuario: es una historia
+Valiosa                                                                                        Se mantiene marcada como técnica
+                          habilitadora
+                          Todas tienen estimación; HU-07 y HU-11 tienen la mayor
+Estimable                                                                                      Re-estimar al terminar I-2
+                          incertidumbre (radio, OTA)
+                                                                                               Dividir en «recibir y verificar la
+Pequeña                   HU-11 (8 puntos) no entra en medio sprint                            imagen» y «reversión y
+                                                                                               autodiagnóstico»
+Verificable               Todos los criterios tienen un valor o un resultado observable        —
+
+
+                             Tabla 2.11. Evaluación de las historias con el criterio INVEST [8].
+
+Definición de «listo» y de «terminado»
+ •    Lista para empezar (DoR): tiene criterios de aceptación con valores, estimación, caso de uso
+      o requisito de origen, y sus dependencias de hardware están disponibles (placa de desarrollo,
+      micrófono, calibrador).
+ •    Terminada (DoD): el código está integrado en la rama principal mediante un PR; compila sin
+      advertencias; pasan las pruebas unitarias en el host y la integración continua; hay prueba
+automática de cada criterio de aceptación (o el procedimiento manual documentado si
+requiere instrumental); la matriz de trazabilidad y el registro de cambios están actualizados; si
+la historia toca la medición, se repitió el ensayo afectado (sección 2.9).
+2.6 Modelado UML
+El modelo se organiza con las vistas «4+1» de Kruchten [9]: los casos de uso (la vista
+«+1») guían y validan las otras cuatro. La Tabla 2.12 ubica cada diagrama; los que ya se
+desarrollaron en los capítulos técnicos se referencian en lugar de repetirse.
+       Vista            Pregunta que responde             Diagrama UML                     Dónde
+                    ¿Qué hace el sistema y para
+Casos de uso (+1)                                    Casos de uso                 Figura 2.1
+                    quién?
+Lógica              ¿Qué información maneja?         Clases (modelo de dominio)   Figura 2.2
+Desarrollo          ¿Cómo se organiza el código?     Componentes y capas          Figura 2.3
+                                                                                  Capítulo 4 (Figuras de
+                    ¿Qué corre en paralelo y cómo    Secuencia; tareas de         tareas y secuencia);
+Procesos
+                    se comunica?                     FreeRTOS                     Capítulo 6 (secuencia de
+                                                                                  la red)
+Física              ¿Dónde corre cada parte?         Despliegue                   Figura 2.3
+Comportamiento      ¿Cómo reacciona a los eventos?   Máquina de estados           Tabla 2.13
+
+
+                     Tabla 2.12. Vistas del modelo y diagramas que las representan.
+
+Modelo de dominio
+La Figura 2.2 muestra las entidades que el sistema registra y sus asociaciones, sin decidir
+todavía cómo se almacenan. La Sesión es la entidad central: está compuesta por
+exactamente siete resultados por banda (composición: no existen sin la sesión) y
+referencia la calibración, el piso de ruido y la tabla de límites que aplicó (D2.4). La
+Configuración apunta a la tabla activa, que puede cambiar sin afectar a las sesiones ya
+cerradas. El Informe es una vista de una sesión: puede haber cero o varios, y todos
+llevan el mismo código de verificación porque se calcula sobre la sesión.
+
+
+
+
+                    Figura 2.2. Modelo de dominio (diagrama de clases conceptual).
+Componentes y despliegue
+La Figura 2.3 combina la vista de desarrollo y la física. Dentro del equipo, los
+componentes se agrupan en capas con dependencias solo hacia abajo: la aplicación
+(máquina de estados, interfaz local y evaluador ISO) usa los servicios (banco de octavas,
+registro de sesiones y comunicaciones), que usan los controladores de ESP-IDF. Cada
+componente se asocia a una tarea de FreeRTOS del Capítulo 4, lo que conecta la vista de
+desarrollo con la de procesos. Fuera del equipo hay dos nodos: el celular o la PC que
+ejecuta el panel web descargado del propio equipo, y la PC del servicio que ejecuta el
+servidor de gestión, opcional. Esta vista corrige la arquitectura del trabajo práctico (H2.7).
+
+
+
+
+                   Figura 2.3. Componentes del firmware y despliegue del sistema.
+
+Máquina de estados de la aplicación
+La lógica de aplicación (T_APP) es una máquina de estados finitos. Evoluciona la del
+prototipo (IDLE / CALIBRATING / MEASURING) con los estados de error y resultado
+explícitos, la ESPERA previa a la medición, el estado de servicio MIDIENDO_PISO y la
+actualización OTA. Las escrituras en flash solo se aceptan en REPOSO y
+ACTUALIZANDO                    (D4.3).                Fuente              PlantUML:
+ingenieria_software/modelos/maquina_estados.puml.
+         Estado origen                   Evento / condición                        Acción                 Estado destino
+                                                                    Cargar configuración y
+INICIO                           Autodiagnóstico correcto                                                REPOSO
+                                                                    calibración
+INICIO                           Falla de micrófono o DSP           Mostrar código de error              ERROR
+REPOSO                           Calibrar                           Reiniciar filtros, descartar 0,5 s   CALIBRANDO
+                                 Lectura estable (5 s) y
+CALIBRANDO                                                          Guardar factor en la partición cal   REPOSO
+                                 confirmación
+CALIBRANDO                       Lectura inestable / cancelar       Descartar                            REPOSO
+                                                                    Candado de energía; habilitar
+REPOSO                           Medir                                                                   ESPERA
+                                                                    canal; crear sesión
+ESPERA                           Fin de 3 s                         Acumular sin reiniciar filtros       MIDIENDO
+ESPERA                           Detener                            Deshabilitar canal                   REPOSO
+                                                                    Contar muestras perdidas;
+MIDIENDO                         Desborde del anillo DMA                                                 MIDIENDO
+                                                                    marcar «con pérdidas»
+ESPERA, MIDIENDO,
+                                 Pedido de escritura en flash u
+CALIBRANDO,                                                         Rechazar e informar                  (sin cambio)
+                                 OTA
+MIDIENDO_PISO
+                                                                    Evaluar ISO; guardar sesión
+MIDIENDO                         Fin del tiempo de integración                                           RESULTADO
+                                                                    autocontenida y código
+MIDIENDO                         Detener                            Guardar sesión interrumpida          REPOSO
+                                                                    Deshabilitar canal; liberar
+RESULTADO                        Aceptar / 60 s                                                          REPOSO
+                                                                    candado de energía
+                                 Batería crítica (VSYS ≤ 3,50 V,    Cerrar sesión y archivos; liberar
+Cualquiera                                                                                               APAGADO
+                                 promedio de 1 s)                   POWER_HOLD
+                                                                    Cerrar archivos; liberar
+REPOSO, RESULTADO                Pulsación larga de encendido                                            APAGADO
+                                                                    POWER_HOLD
+                                 Batería baja (≈ 15 %) / USB        Aviso; modo de carga y tiempo
+Cualquiera                                                                                               (sin cambio)
+                                 conectado o desconectado           estimado
+REPOSO                           Medir piso de ruido (técnico)      Reiniciar filtros, descartar 0,5 s   MIDIENDO_PISO
+                                 Fin de 60 s y confirmación /
+MIDIENDO_PISO                                                       Guardar L_piso / descartar           REPOSO
+                                 cancelar
+REPOSO                           OTA iniciada (técnico)             Escribir partición inactiva          ACTUALIZANDO
+ACTUALIZANDO                     Imagen válida                      Reiniciar                            INICIO
+                                                                    Descartar; conservar la versión
+ACTUALIZANDO                     Imagen inválida / 30 s sin datos                                        REPOSO
+                                                                    actual
+                                 Imagen pendiente y
+INICIO                           autodiagnóstico fallido o sin      Revertir a la imagen anterior        INICIO
+                                 confirmar en 60 s
+                                                                    Guardar volcado de memoria;
+Cualquiera                       Falla fatal o perro guardián                                            INICIO
+                                                                    reiniciar
+ERROR                            Reintentar                         Reiniciar subsistemas                INICIO
+
+
+                         Tabla 2.13. Transiciones de la máquina de estados de la aplicación.
+2.7 Trazabilidad y verificación
+La verificación sigue un modelo en V: a cada nivel de especificación le corresponde un
+nivel de prueba. Los requisitos de calidad se verifican con los ensayos EN-xx; los casos
+de uso y las historias, con sus criterios de aceptación y la prueba de usabilidad; el diseño,
+con las pruebas de integración en la placa; y los módulos, con las pruebas unitarias PU-xx
+definidas en los Capítulos 3 a 6.
+       Especificación                    Prueba que la verifica                  Entorno          Responsable
+Necesidades de los              Aceptación: EN-11 (usabilidad, SUS ≥       Servicio de           Fonoaudiólogos/
+interesados                     70) y ensayo en cabina real (EN-05)        audiometría           as con el autor
+                                                                           Laboratorio con
+Requisitos RD y casos de        Sistema: EN-01 a EN-13 (y EN-14
+                                                                           calibrador y          Autor
+uso                             propuesto)
+                                                                           sonómetro
+                                Integración: modo de prueba con señales    Placa de desarrollo
+Arquitectura (Figura 2.3)                                                                        Autor
+                                sintéticas; fallas inyectadas              y prototipo
+                                Unitarias: PU-DSP, PU-RT, PU-HW, PU-       Host (CI) y
+Diseño de módulos                                                                                CI
+                                COM                                        microcontrolador
+
+
+                                       Tabla 2.14. Niveles del modelo en V.
+
+   Requisito            Casos de uso                   Historias               Pruebas unitarias         Ensayo
+    RD-01        CU-02, CU-03                   HU-01, HU-02               PU-DSP-02                      EN-05
+    RD-02        CU-03                          HU-02, HU-13               PU-DSP-01                      EN-01
+    RD-03        CU-02, CU-03, CU-10            HU-14                      PU-HW-01                       EN-02
+    RD-04        CU-02                          HU-01                      PU-DSP-04                      EN-04
+    RD-05        CU-01                          HU-03                      PU-DSP-03, PU-RT-08            EN-03
+    RD-06        CU-02, CU-04, CU-07            HU-07, HU-10               PU-COM-02, PU-COM-03           EN-06
+                                                                           PU-DSP-02, PU-RT-02 a
+    RD-07        CU-02                          HU-01                                                    EN-06
+                                                                           04, PU-COM-04
+                                                                           PU-RT-07, PU-HW-02,
+    RD-08        CU-02                          HU-06                                                    EN-07
+                                                                           PU-HW-05
+                                                                           PU-RT-06, PU-COM-11,
+    RD-09        CU-02, CU-05, CU-06, CU-09     HU-08, HU-09, HU-12                                      EN-08
+                                                                           PU-COM-12
+    RD-10        CU-01                          HU-03, HU-04               PU-COM-10                     EN-03
+                                                                           PU-RT-01, PU-RT-05,
+    RD-11        CU-08                          HU-11                                                    EN-10
+                                                                           PU-COM-08
+    RD-12        — (no funcional)               HU-15                      PU-HW-03, PU-HW-04            EN-12
+    RD-13        — (no funcional)               HU-16                      —                             EN-13
+                                                                                                         EN-14
+ RD-14 (prop.)   CU-05, CU-11                   HU-08, HU-17               PU-COM-13 (prop.)
+                                                                                                         (prop.)
+    Interfaz     CU-02, CU-04, CU-05            HU-01, HU-07, HU-08        PU-COM-05, PU-COM-06          EN-11
+                                                                                                           —
+   Seguridad     CU-07, CU-08                   HU-10, HU-11               PU-COM-07
+                                                                                                      (inspección)
+   Ambiente      CU-02, CU-10                   —                          —                             EN-09
+
+
+                            Tabla 2.15. Matriz de trazabilidad (de requisito a prueba).
+
+La matriz se recorre en ambos sentidos. Hacia adelante, todos los requisitos tienen al menos una
+historia o un caso de uso y un ensayo, salvo «Seguridad», que se verifica por inspección del
+diseño y con PU-COM-07. Hacia atrás, todos los casos de uso remiten a un requisito; las historias
+HU-05 y HU-13 provienen de decisiones de diseño (estado ESPERA del Capítulo 4 y D3.6) y no de
+un RD, lo que es correcto para historias técnicas. Las pruebas que verifican decisiones de diseño
+sin un RD asociado (PU-RT-09, PU-HW-06 a 09, PU-COM-01 y 09) se listan en sus capítulos.
+Mantenimiento en Enterprise Architect. Un paquete por vista («Requisitos», «Casos de uso»,
+«Dominio», «Componentes», «Comportamiento», «Verificación»); los RD como elementos
+Requirement y los EN como elementos Test; relaciones «trace» de requisito a caso de uso,
+«realize» de componente a caso de uso y «verify» de ensayo a requisito. La matriz de la Tabla
+2.15 se obtiene con «Relationship Matrix» y se exporta en cada línea base (sección 2.9). Los
+archivos PlantUML de ingenieria_software/modelos/ son la referencia textual versionada.
+2.8 Gestión ágil del proyecto
+El proyecto adopta Scrum adaptado a un desarrollador [10] con sprints de dos
+semanas, agrupados en seis incrementos que coinciden con los entregables del plan.
+Scrum presupone un equipo, por lo que se conservan sus artefactos y eventos de
+inspección, y se reemplazan los roles por responsabilidades explícitas (Tabla 2.16).
+    Elemento de Scrum                                           Adaptación en este proyecto
+                                  El autor, con validación de las prioridades por fonoaudiólogos/as (tarea 1.1) y por el
+Dueño del producto
+                                  director
+Equipo de desarrollo              El autor
+Scrum Master                      Sin equivalente; el director cumple el rol de revisor externo del proceso
+                                  Historias de la Tabla 2.10 más las tareas técnicas del plan (diseño del PCB,
+Pila del producto                 gabinete, ensayos, documentación), todas como incidencias de GitHub con
+                                  etiquetas HU-xx, CU-xx y RD-xx
+Planificación del sprint          Lunes de inicio, 30 min: objetivo del sprint e historias según la velocidad medida
+                                  Reemplazada por un registro escrito de avance e impedimentos en la incidencia en
+Reunión diaria
+                                  curso
+                                  Al final de cada incremento, demostración al director; las historias se aceptan con
+Revisión
+                                  sus criterios
+                                  Al final de cada sprint, tres preguntas en el registro del proyecto: qué funcionó, qué
+Retrospectiva
+                                  no, qué se cambia
+                                  Kanban de GitHub Projects: Pila → Lista (DoR) → En curso (WIP ≤ 2) → En revisión
+Tablero
+                                  (PR) → Terminada (DoD)
+
+
+                                 Tabla 2.16. Scrum adaptado a un único desarrollador.
+
+Plan de incrementos
+ Incr.     Sprints         Fechas (2027)           Historias            Pts             Objetivo              Entregable
+                                                                               Banco de filtros verificado
+  I-1      S1–S2       01/02 – 28/02       HU-13                         5                                    E2 (26/02)
+                                                                               en el host
+                                                                               Medición y veredicto en la
+  I-2      S3–S4       01/03 – 28/03       HU-01, HU-02, HU-05           9                                    E3 (31/03)
+                                                                               placa de desarrollo
+                                           HU-03, HU-04, HU-10, HU-            Calibración, piso de ruido y
+  I-3      S5–S6       29/03 – 25/04                                     13                                   E4 (30/04)
+                                           14                                  configuración
+                                           HU-06, HU-07, HU-09, HU-            Autonomía, panel en
+  I-4      S7–S8       26/04 – 23/05                                     13                                   —
+                                           12                                  tiempo real, historial
+  I-5        S9        24/05 – 06/06       HU-08, HU-17                  8     Informe y verificación         E5 (11/06)
+                                                                               OTA, almacenamiento y
+  I-6      S10–S11     07/06 – 04/07       HU-11, HU-15, HU-16           13                                   E6 (09/07)
+                                                                               robustez
+
+
+                            Tabla 2.17. Plan de incrementos. Total: 61 puntos en 11 sprints.
+
+La pila suma 61 puntos (Must 27, Should 24, Could 10). Los primeros incrementos llevan
+pocos puntos porque comparten el tiempo con tareas técnicas que no son historias
+(diseño del banco de filtros, esquemático y PCB, E2 y E4). La velocidad se mide desde el
+sprint S3 y, si queda por debajo de la necesaria, se recorta primero lo Could (HU-11 y
+HU-12): el MoSCoW indica qué se negocia, no solo qué se hace primero. El avance se
+sigue con un gráfico de trabajo restante por incremento en GitHub Projects.
+El plan corrige una inconsistencia entre documentos: el anteproyecto prevé iteraciones de dos
+semanas y el anexo planificaba iteraciones mensuales. Ahora la unidad de planificación es el sprint
+de dos semanas y el incremento (I-1 a I-6) es la unidad de revisión con el director.
+
+2.9 Gestión de configuración
+Estado en el prototipo
+     ID               Hallazgo en los repositorios del prototipo                               Consecuencia
+            El repositorio decibilimetro-iso8253 versiona 1367 archivos de   Repositorio pesado; compilaciones no
+H2.12
+            build/ y 2499 de .venv/                                          reproducibles; conflictos en cada compilación
+            Contiene un gitlink (server/decibel-iso/decibel-iso) sin         Un clon nuevo no puede obtener ese
+H2.13
+            archivo .gitmodules                                              contenido
+            Sin etiquetas de versión, sin registro de cambios y con 3        No se puede saber qué versión produjo una
+H2.14
+            commits en total                                                 medición
+            Sin integración continua; coeficientes escritos a mano           El error de los filtros del prototipo no pudo
+H2.15
+            (Capítulo 3)                                                     detectarse automáticamente (Capítulo 3, D3.6)
+
+
+                         Tabla 2.18. Hallazgos de gestión de configuración en el prototipo.
+
+Elementos de configuración y repositorios
+Se separa la documentación del trabajo final (repositorio privado decibelimetro-trabajo-
+final, ya en uso) del producto, en un repositorio nuevo con licencia MIT (D2.7). El
+repositorio del producto reúne todo lo necesario para reconstruir una versión del
+instrumento:
+            Carpeta                       Elemento de configuración                            Observación
+                                 Código C del ESP-IDF 5.4,
+firmware/                                                                        build/ fuera del control de versiones
+                                 sdkconfig.defaults, tabla de particiones
+                                 Scripts de GNU Octave y máscaras de IEC
+dsp/                                                                             Generan firmware/main/octave_coeffs.h
+                                 61260-1
+                                                                                 Se versiona con la versión del script y el
+firmware/main/                                                                   resumen SHA-256 de la máscara en su
+                                 Coeficientes del banco de filtros (generado)
+octave_coeffs.h                                                                  encabezado; la CI lo regenera y falla si
+                                                                                 difiere
+web/                             Panel HTML/JS embebido en la imagen             Su versión viaja en /api/v1/estado
+                                                                                 Dependencias fijadas en
+server/                          Servidor de gestión (Python)
+                                                                                 requirements.txt; .venv/ ignorado
+                                 Proyecto KiCad, lista de materiales, CAD del
+hw/, mecanica/                                                                   Revisión de placa por letra (A, B…)
+                                 gabinete
+                                 Pruebas unitarias (Unity) y vectores de
+tests/                                                                           Vectores generados en Octave
+                                 referencia
+                                                                                 El modelo de EA se exporta en cada
+docs/                            Manuales, modelo de EA (.qea) y PlantUML
+                                                                                 línea base
+
+
+                        Tabla 2.19. Elementos de configuración del repositorio del producto.
+
+Ramas, versiones y mensajes
+ •     Ramas: desarrollo basado en la rama principal (trunk-based) con ramas cortas por historia
+       (hu-07-panel-ws) que se integran por PR con la lista de la DoD. La rama principal siempre
+       compila y pasa la CI.
+ •     Versiones (SemVer 2.0.0 [11]): el firmware usa MAYOR.MENOR.PARCHE; MAYOR cambia
+       si se rompe la compatibilidad del protocolo /api/v1 o del formato de sesión; MENOR, con
+        funciones nuevas o con un cambio metrológico; PARCHE, con correcciones. El protocolo
+        («v»: 1), el esquema de configuración en NVS y el formato del registro de sesión tienen su
+        propio número, que se informa junto a la versión del firmware.
+ •      Mensajes de commit: Conventional Commits [12] con referencia a la historia, por ejemplo
+        «feat(dsp): etapa de diezmado por 2 para las bandas graves (HU-13)». El registro de cambios
+        (CHANGELOG) se arma a partir de ellos.
+
+Integración continua
+Cada PR ejecuta en GitHub Actions los trabajos de la Tabla 2.20. La imagen de firmware
+que produce la CI no está firmada: la firma se hace fuera de línea con la clave privada
+guardada sin conexión (D6.6), de modo que ninguna clave de firma reside en el servicio
+de CI.
+     Trabajo                                 Qué hace                                               Falla si…
+                Corre el diseño en GNU Octave, regenera octave_coeffs.h y              Margen negativo frente a la máscara o
+dsp
+                ejecuta PU-DSP-01                                                      encabezado distinto del versionado
+                Compila y corre en el host las pruebas Unity de los módulos
+unit            DSP, Leq, regla de piso, código de verificación y máquina de           Alguna prueba falla
+                estados
+                idf.py build en el contenedor espressif/idf:v5.4; informe de           Error, advertencia o imagen mayor que
+build
+                tamaño                                                                 la partición ota_x (D6.6)
+                clang-format y cppcheck con el complemento MISRA (guía, no             Formato incorrecto o hallazgo nuevo
+lint
+                bloqueante en las reglas documentadas como desviaciones)               no justificado
+                pytest del servidor de gestión, incluida la verificación de informes
+server                                                                                 Alguna prueba falla
+                (CU-11)
+
+
+                                     Tabla 2.20. Trabajos de integración continua.
+
+Líneas base y control de cambios
+Cada entregable del plan cierra una línea base identificada con una etiqueta (LB-E1 a LB-
+E7) que congela el código, los documentos y el modelo de EA. Después de LB-E3, un
+cambio que afecte la medición —coeficientes de los filtros, tabla de límites, algoritmo de
+calibración, regla de piso de ruido o cálculo del L_eq— se etiqueta «cambio metrológico»
+y, además de la DoD, exige repetir los ensayos afectados (como mínimo EN-01, EN-03 y
+EN-05) antes de publicar la versión, que incrementa al menos el número MENOR. Así
+cada informe puede vincularse, por la versión de firmware que lleva impresa, con los
+ensayos que validaron esa versión.
+2.10 Conclusiones y decisiones
+El trabajo práctico de la materia y el anexo describían el mismo producto con distinto
+grado de detalle. Alinearlos dejó un modelo único con tres actores humanos, once casos
+de uso y diecisiete historias, trazado de punta a punta hacia los ensayos. El aporte más
+importante del trabajo práctico, que el anexo no tenía, es el auditor: obliga a que el
+informe sea verificable y, como consecuencia, a que cada sesión se guarde con todo lo
+que se aplicó al medirla. El análisis también mostró que el proceso del prototipo —sin
+versiones, sin CI y con archivos generados en el repositorio— no habría permitido saber
+qué versión produjo una medición, algo indispensable en un instrumento.
+     ID                                      Decisión                                            Justificación
+           Tres actores humanos: fonoaudiólogo/a (primario), técnico/a (hereda
+                                                                                     H2.1, H2.5; usuario primario del
+D2.1       del anterior) y auditor/a; calibrador y servidor como actores
+                                                                                     anteproyecto
+           secundarios
+           Guardar la sesión es un paso de CU-02; el informe es un «extend» de
+D2.2                                                                                 H2.2; semántica de UML
+           CU-02 y CU-06
+           CU-11 «Verificar informe» independiente, con código SHA-256               H2.3, H2.11; costo bajo con el
+D2.3
+           truncado a 64 bits en texto y QR; firma por equipo pospuesta              acelerador SHA
+           Registro de sesión autocontenido: copia de límites, calibración, piso y   Condición para CU-11; las sesiones no
+D2.4
+           versión de firmware                                                       cambian con la configuración
+           Requisitos funcionales como casos de uso; de calidad como RD              IEEE 29148, ISO/IEC 25010, Use-
+D2.5
+           cuantificados con método IADE                                             Case 2.0
+           Scrum adaptado: sprints de dos semanas en seis incrementos                Plan del anteproyecto; inconsistencia
+D2.6
+           alineados con E2 a E6; tablero Kanban con WIP ≤ 2                         con el anexo
+           Repositorio del producto separado de la documentación; artefactos
+D2.7                                                                                 H2.12 a H2.15
+           generados fuera de Git salvo octave_coeffs.h, verificado por la CI
+           SemVer con versión propia del protocolo y del formato de sesión;
+                                                                                     Trazabilidad del informe a la versión
+D2.8       Conventional Commits; líneas base por entregable; control de cambios
+                                                                                     validada
+           metrológicos
+D2.9       Este capítulo reemplaza al Anexo de Ingeniería de Software v0.5           Evitar dos fuentes de verdad
+
+
+                                          Tabla 2.21. Decisiones del capítulo.
+
+Cambios propuestos a otros documentos (pendientes de aprobación)
+ •     Anteproyecto: agregar el actor auditor/a en los alcances; requisito RD-14 y ensayo EN-14;
+       numerar «Interfaz», «Ambiente» y «Seguridad» (H2.10); separar RD-06 y RD-08 (H2.9); en
+       «Otros requisitos», remitir al Capítulo 2 en lugar del anexo.
+ •     Capítulo 4: T_STOR calcula el código de verificación al cerrar la sesión y escribe el registro
+       autocontenido.
+ •     Capítulo 6: recurso GET /api/v1/sesiones/{id}/verificacion (rol «todos», solo lectura), código
+       QR en el informe, verificación en el servidor de gestión y prueba PU-COM-13.
+ •     Anexo de Ingeniería de Software: se retira; sus modelos PlantUML se actualizan con CU-11
+       y el actor auditor.
+
+Pendientes
+ •     Validar el formato del informe y el procedimiento de verificación con un auditor/a o con el área
+       de calidad de un servicio de audiometría.
+ •     Cargar el modelo en Enterprise Architect (paquetes, escenarios y matriz) y exportar la primera
+       línea base con E1.
+ •     Medir la velocidad en S3 y S4 y recalibrar el plan de incrementos.
+
+Historial de revisión
+  Versión         Fecha                                              Cambios
+                               Primera versión: alineación del trabajo práctico con el anexo v0.5; actor auditor/a,
+ 0.1          01/12/2026       CU-11, HU-17, RD-14 propuesto; modelo de dominio, componentes y despliegue;
+                               gestión ágil y de configuración
+
+
+
+
+Referencias del capítulo
+[1] ISO/IEC/IEEE 29148:2018, Systems and software engineering — Life cycle processes — Requirements
+engineering.
+[2] I. Sommerville, Ingeniería de software, 9.ª ed. México: Pearson, 2011.
+[3] Object Management Group, OMG Unified Modeling Language (UML), versión 2.5.1, 2017.
+[4] A. Cockburn, Writing Effective Use Cases. Boston: Addison-Wesley, 2001.
+[5] I. Jacobson, I. Spence y K. Bittner, Use-Case 2.0: The Guide to Succeeding with Use Cases. Ivar Jacobson
+International, 2011.
+[6] ISO/IEC 25010:2023, Systems and software engineering — SQuaRE — Product quality model.
+[7] M. Cohn, User Stories Applied: For Agile Software Development. Boston: Addison-Wesley, 2004.
+[8] B. Wake, «INVEST in Good Stories, and SMART Tasks», xp123.com, 2003.
+[9] P. Kruchten, «The 4+1 View Model of Architecture», IEEE Software, vol. 12, n.º 6, pp. 42–50, 1995.
+[10] K. Schwaber y J. Sutherland, La Guía de Scrum, 2020.
+[11] T. Preston-Werner, Semantic Versioning 2.0.0, semver.org.
+[12] Conventional Commits 1.0.0, conventionalcommits.org.
+[13] ISO 8253-1:2010, Acoustics — Audiometric test methods — Part 1: Pure-tone air and bone conduction
+audiometry.
+

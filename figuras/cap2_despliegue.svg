@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="560" viewBox="0 0 1460 560" font-family="Arial, Helvetica, sans-serif">
+<rect width="1460" height="560" fill="#fff"/>
+<polygon points="30,60 44,46 474,46 474,346 460,360" fill="#e6edf5" stroke="#1e5e9f" stroke-width="2"/>
+<rect x="30" y="60" width="430" height="300" rx="0" fill="#f7faff" stroke="#1e5e9f" stroke-width="2"/>
+<text x="245.0" y="82" font-size="14" font-weight="normal" text-anchor="middle" fill="#1e5e9f" font-style="italic">«device»</text>
+<text x="245.0" y="102" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e5e9f">Analizador ISO 8253-1</text>
+<rect x="50" y="120" width="390" height="220" rx="0" fill="#fff" stroke="#1e5e9f" stroke-width="1.5"/>
+<text x="245.0" y="140" font-size="13" font-weight="normal" text-anchor="middle" fill="#1e5e9f" font-style="italic">«execution environment»</text>
+<text x="245.0" y="158" font-size="15" font-weight="bold" text-anchor="middle" fill="#111">FreeRTOS / ESP-IDF 5.4 (ESP32-S3)</text>
+<rect x="66" y="172" width="358" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="76" y="195" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» firmware.bin (firmado)</text>
+<rect x="66" y="216" width="358" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="76" y="239" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» panel web (embebido)</text>
+<rect x="66" y="260" width="358" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="76" y="283" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» sesiones en microSD</text>
+<polygon points="560,60 574,46 934,46 934,296 920,310" fill="#e6edf5" stroke="#1e5e9f" stroke-width="2"/>
+<rect x="560" y="60" width="360" height="250" rx="0" fill="#f7faff" stroke="#1e5e9f" stroke-width="2"/>
+<text x="740.0" y="82" font-size="14" font-weight="normal" text-anchor="middle" fill="#1e5e9f" font-style="italic">«device»</text>
+<text x="740.0" y="102" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e5e9f">Celular o PC del usuario</text>
+<rect x="580" y="120" width="320" height="170" rx="0" fill="#fff" stroke="#1e5e9f" stroke-width="1.5"/>
+<text x="740.0" y="140" font-size="13" font-weight="normal" text-anchor="middle" fill="#1e5e9f" font-style="italic">«execution environment»</text>
+<text x="740.0" y="158" font-size="15" font-weight="bold" text-anchor="middle" fill="#111">Navegador web</text>
+<rect x="596" y="172" width="288" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="606" y="195" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» panel web (descargado)</text>
+<rect x="596" y="216" width="288" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="606" y="239" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» cámara: lector de QR</text>
+<polygon points="1010,60 1024,46 1444,46 1444,346 1430,360" fill="#e6edf5" stroke="#1e5e9f" stroke-width="2"/>
+<rect x="1010" y="60" width="420" height="300" rx="0" fill="#f7faff" stroke="#1e5e9f" stroke-width="2"/>
+<text x="1220.0" y="82" font-size="14" font-weight="normal" text-anchor="middle" fill="#1e5e9f" font-style="italic">«device»</text>
+<text x="1220.0" y="102" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e5e9f">PC del servicio (opcional)</text>
+<rect x="1030" y="120" width="380" height="220" rx="0" fill="#fff" stroke="#1e5e9f" stroke-width="1.5"/>
+<text x="1220.0" y="140" font-size="13" font-weight="normal" text-anchor="middle" fill="#1e5e9f" font-style="italic">«execution environment»</text>
+<text x="1220.0" y="158" font-size="15" font-weight="bold" text-anchor="middle" fill="#111">Python 3</text>
+<rect x="1046" y="172" width="348" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="1056" y="195" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» servidor de gestión</text>
+<rect x="1046" y="216" width="348" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="1056" y="239" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» base SQLite (copia de sesiones)</text>
+<rect x="1046" y="260" width="348" height="36" rx="0" fill="#f4f4f4" stroke="#555" stroke-width="1.2"/>
+<text x="1056" y="283" font-size="14" font-weight="normal" text-anchor="start" fill="#111">«artifact» informes PDF y sus resúmenes</text>
+<line x1="460" y1="200" x2="560" y2="200" stroke="#333" stroke-width="2.5"/>
+<text x="510" y="186" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Wi-Fi</text>
+<text x="510" y="225" font-size="13" font-weight="normal" text-anchor="middle" fill="#444">HTTP/WS</text>
+<polyline points="245,360 245,440 1220,440 1220,360" fill="none" stroke="#333" stroke-width="2"/>
+<text x="732" y="432" font-size="15" font-weight="bold" text-anchor="middle" fill="#111">Wi-Fi WPA2/WPA3 · HTTP /api/v1 · consulta incremental con cursor (CU-12)</text>
+<text x="732" y="470" font-size="14" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">Ningún nodo necesita internet; el equipo es el punto de acceso y el servidor HTTP.</text>
+</svg>

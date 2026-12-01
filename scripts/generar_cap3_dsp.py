@@ -93,7 +93,7 @@ add([H1('Siglas y convenciones'),
         [900, 3519, 900, 3518], size=17),
      P('Los identificadores remiten a los demás documentos del proyecto: **RD-xx**, requisitos de desempeño del '
        'anteproyecto; **EN-xx**, ensayos del anteproyecto; **E1…E7**, entregables; **CU-xx / HU-xx**, casos de uso '
-       'e historias de usuario del anexo de Ingeniería de Software; **PU-DSP-xx**, pruebas unitarias definidas en '
+       'e historias de usuario del Capítulo 2 (Ingeniería de Software); **PU-DSP-xx**, pruebas unitarias definidas en '
        'este capítulo; **D3.x**, decisiones de diseño de este capítulo. "Extremo a extremo" designa la '
        'simulación de la cadena completa, desde la muestra de 48 kHz hasta la salida de cada banda.', size=20)])
 

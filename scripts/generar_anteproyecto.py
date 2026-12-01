@@ -76,7 +76,7 @@ S['Alcances y limitaciones'] = [
     B('Firmware completo (captura, DSP, aplicación, interfaz local, servidor web, almacenamiento, '
       'calibración y actualización OTA) y diseño de hardware propio (esquemático, PCB y gabinete).'),
     B('Adaptación del software de gestión existente (servidor Python, panel web e informe PDF) a la nueva '
-      'conexión inalámbrica.'),
+      'conexión inalámbrica, con sincronización de sesiones y verificación de informes por un auditor.'),
     H2('Limitaciones'),
     B('El instrumento **no será homologado** ni certificado metrológicamente (por ejemplo, ante el INTI). La '
       'conformidad con IEC 61260-1 / IEC 61672-1 clase 2 es un objetivo de diseño verificado con ensayos '
@@ -99,10 +99,12 @@ S['Alcances y limitaciones'] = [
 S['Métodos y Técnicas'] = [
     H2('Gestión e ingeniería de requisitos'),
     P('Se adoptará un ciclo de vida **iterativo e incremental** (Scrum adaptado a un desarrollador, con '
-      'iteraciones de dos semanas). La verificación seguirá un **modelo en V**: cada requisito tendrá un '
-      'ensayo asociado. Los requisitos se modelarán con UML (diagramas de casos de uso, de secuencia y de '
-      'estados) en Enterprise Architect y se complementarán con historias de usuario con criterios de '
-      'aceptación. Una matriz de trazabilidad vinculará requisitos, casos de uso, historias y ensayos.'),
+      'sprints de dos semanas agrupados en seis incrementos). El **modelo en V** se usará como mapa de los '
+      'niveles de prueba: cada requisito tendrá un ensayo asociado. Los requisitos funcionales se modelarán '
+      'como casos de uso y los de calidad como requisitos cuantificados; el modelo UML (casos de uso, '
+      'secuencia, dominio, componentes, despliegue y estados) se mantendrá en Enterprise Architect y se '
+      'complementará con historias de usuario con criterios de aceptación. Una matriz de trazabilidad, '
+      'verificada automáticamente, vinculará requisitos, casos de uso, historias y ensayos (ver Capítulo 2).'),
     H2('Procesamiento digital de señales'),
     B('Diseño de filtros pasabanda Butterworth de 8.º orden por banda (prototipo de orden 4, implementado '
       'como 4 secciones biquad en cascada), calculados con GNU Octave (paquete signal) y verificados '
@@ -146,8 +148,8 @@ S['Métodos y Técnicas'] = [
     H2('Verificación y gestión de configuración'),
     B('Ensayos eléctricos y acústicos con calibrador, generador de señales y sonómetro de referencia, más '
       'un ensayo de campo en una cabina audiométrica real.'),
-    B('Control de versiones con Git/GitHub, compilación automatizada (GitHub Actions) y registro de '
-      'incidencias.'),
+    B('Control de versiones con Git/GitHub, versionado semántico, compilación reproducible e integración '
+      'continua (GitHub Actions), líneas base por entregable y control de cambios metrológicos (ver Capítulo 2).'),
 ]
 
 S['Material y Equipo'] = [
@@ -181,6 +183,8 @@ R['Perfil del usuario previsto.'] = [
       'acústica; necesita un veredicto claro y un registro que pueda adjuntar.', size=20),
     B('**Secundario:** personal técnico o de ingeniería clínica, a cargo de la calibración, la '
       'configuración y el mantenimiento.', size=20),
+    B('**Auditor/a:** responsable de calidad del servicio o evaluador de un ente acreditador, que comprueba '
+      'que un informe corresponde a una medición registrada con calibración vigente (Capítulo 2, CU-11).', size=20),
 ]
 R['Requisitos de desempeño HW, SW o FW (incluyendo uso normal, almacenamiento, manipulación y mantenimiento)'] = [
     P('**Convención:** RD-xx = requisito de desempeño, numerado para su trazabilidad hacia casos de uso, '
@@ -199,6 +203,10 @@ R['Requisitos de desempeño HW, SW o FW (incluyendo uso normal, almacenamiento, 
     B('**RD-08** [HW] Autonomía ≥ 8 h con Wi-Fi activo; carga completa ≤ 4 h por USB-C con una fuente que anuncie ≥ 1,5 A (con una fuente de corriente por defecto, el equipo informa el tiempo estimado).', size=20),
     P('**Almacenamiento**', size=20, after=40, before=60, keep_next=True),
     B('**RD-09** [HW+FW] Registro de ≥ 1000 sesiones en microSD, sin corrupción ante un corte de energía.', size=20),
+    B('**RD-14** [FW+SW] Informe verificable: cada informe identifica el equipo (número de serie y versión de '
+      'firmware), la sesión y las condiciones aplicadas, y lleva un código de verificación que lo vincula con '
+      'el registro guardado, que es inmutable; el servidor de gestión detecta un PDF modificado o una sesión '
+      'alterada después de sincronizarse (Capítulo 2).', size=20),
     B('**RD-12** [HW+FW] Guardado entre −10 y 50 °C y de 10 a 90 % de humedad relativa sin condensación, sin '
       'pérdida de la calibración, la configuración ni los registros, que se conservan sin alimentación '
       '(memoria no volátil y microSD). Consumo con el equipo apagado ≤ 100 µA, de modo que la batería '
@@ -282,8 +290,9 @@ R['Requisitos normativos (seguridad eléctrica, compatibilidad electromagnética
 ]
 R['Otros requisitos esenciales para el diseño:'] = [
     B('Arquitectura de firmware modular y testeable; estilo de codificación según BARR-C / guía MISRA-C.', size=20),
-    B('Trazabilidad entre requisitos, casos de uso, historias de usuario y ensayos (documento anexo de '
-      'Ingeniería de Software).', size=20),
+    B('Trazabilidad entre requisitos, casos de uso, historias de usuario y ensayos (Capítulo 2). En la '
+      'especificación de requisitos (E1), RD-06 y RD-08 se separan en requisitos singulares y las exigencias '
+      'de interfaz, ambiente, seguridad, límites y características físicas se numeran como RD-15 a RD-19.', size=20),
     B('Wi-Fi protegido con WPA2/WPA3 y PMF, con contraseña aleatoria distinta por equipo (configurable); '
       'operaciones de técnico con PIN de 6 dígitos por desafío y respuesta; actualizaciones solo firmadas; sin '
       'datos de pacientes (Capítulo 6).', size=20),
@@ -316,7 +325,8 @@ S['Ensayos (propuestos para verificación de requerimientos)'] = [
        ['EN-10', 'RD-11', 'OTA válida, OTA con imagen corrupta o sin firma válida y corte durante la actualización (detalle en PU-COM-08)', 'El equipo arranca siempre en una imagen válida; calibración y configuración conservadas'],
        ['EN-11', 'Interfaz', 'Prueba de usabilidad con 3 o más fonoaudiólogos/as: calibrar, medir y obtener el informe sin asistencia', 'Tarea completa en < 5 min; SUS ≥ 70'],
        ['EN-12', 'RD-12', 'Equipo apagado 72 h a −10 °C y 72 h a 50 °C (cámara climática, según disponibilidad); medición del consumo apagado', 'Calibración, configuración y registros intactos; consumo ≤ 100 µA'],
-       ['EN-13', 'RD-13', 'Caídas de 1 m sobre piso duro dentro del estuche (6 caras); luego, verificación funcional y con calibrador', 'Funciona; lectura 94,0 ± 0,5 dB']],
+       ['EN-13', 'RD-13', 'Caídas de 1 m sobre piso duro dentro del estuche (6 caras); luego, verificación funcional y con calibrador', 'Funciona; lectura 94,0 ± 0,5 dB'],
+       ['EN-14', 'RD-14', '20 informes válidos; 20 con identificador o código alterado; 10 PDF con un valor modificado; una sesión alterada en la microSD después de sincronizarse', '«Coincide» con datos idénticos; «No coincide» en el 100 % de los alterados; alarma de integridad']],
       [800, 1100, 4100, 2838], size=17, center_cols=(0, 1)),
 ]
 
@@ -331,14 +341,14 @@ TAREAS = [
     ('2.1', 'Estudio de ISO 8253-1, IEC 61260-1 e IEC 61672-1', 12, [0]),
     ('2.2', 'Diseño y simulación del banco de filtros multitasa', 24, [1, 2]),
     ('2.3', 'Implementación embebida (ESP-DSP)', 24, [2, 3]),
-    ('2.4', 'Pruebas unitarias (host y MCU) y validación cruzada con Octave', 20, [2, 3]),
+    ('2.4', 'Pruebas unitarias (host y MCU), validación cruzada con Octave e integración continua', 24, [2, 3]),
     ('3', '##Firmware', None, None),
     ('3.1', 'Arquitectura en capas y migración a i2s_std', 24, [2]),
     ('3.2', 'Tareas RTOS, buffers, Leq y máquina de estados', 32, [3]),
     ('3.3', 'Calibración y persistencia (NVS)', 12, [3, 4]),
     ('3.4', 'Registro en microSD', 16, [4]),
     ('3.5', 'Interfaz local (pantalla, botones, LED)', 24, [4, 5]),
-    ('3.6', 'Wi-Fi, servidor web, WebSocket, protocolo y seguridad', 40, [5]),
+    ('3.6', 'Wi-Fi, servidor web, WebSocket, protocolo, seguridad y verificación de informes', 44, [5]),
     ('3.7', 'Actualización OTA firmada, reversión y recuperación de fábrica', 16, [6]),
     ('3.8', 'Pruebas de concurrencia y robustez (FSM, fallas inyectadas)', 12, [3, 4]),
     ('4', '##Hardware', None, None),
@@ -349,7 +359,7 @@ TAREAS = [
     ('4.5', 'Fabricación, armado y pruebas de hardware (PU-HW)', 10, [5]),
     ('4.6', 'Gabinete', 8, [5, 6]),
     ('5', '##Software de gestión', None, None),
-    ('5.1', 'Adaptación del servidor, historial e informe PDF', 30, [6]),
+    ('5.1', 'Adaptación del servidor: sincronización, historial, informe PDF y verificación', 34, [6]),
     ('6', '##Ensayos', None, None),
     ('6.1', 'Ensayos eléctricos, de filtros y de ruido propio', 30, [6]),
     ('6.2', 'Ensayos de tiempo real, autonomía, almacenamiento y caída', 20, [5, 6]),

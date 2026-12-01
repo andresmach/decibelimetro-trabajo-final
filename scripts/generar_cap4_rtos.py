@@ -15,7 +15,7 @@ from cap_common import H1, PB, CAP, EQ, KT, CODE, Figuras, ensamblar  # noqa: E4
 
 TPL, FIG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FIGURA = Figuras(FIG, 'C4')
-VERSION = '0.2.2 (revisada con el método Elephant–Goldfish; alineada con los Capítulos 5 y 6)'
+VERSION = '0.2.3 (revisada con el método Elephant–Goldfish; alineada con los Capítulos 2, 5 y 6)'
 
 body = []
 add = body.extend
@@ -51,7 +51,7 @@ add([H1('Siglas y convenciones'),
         [1300, 3119, 1300, 3118], size=17),
      P('Notación temporal: **T** período, **C** tiempo de ejecución, **B** bloqueo, **J** fluctuación de la '
        'activación, **D** plazo, **R** tiempo de respuesta, **U** utilización. Los identificadores RD, EN, CU, '
-       'HU y D3.x remiten al anteproyecto, al anexo de Ingeniería de Software y al Capítulo 3; las pruebas '
+       'HU y D3.x remiten al anteproyecto, al Capítulo 2 (Ingeniería de Software) y al Capítulo 3; las pruebas '
        'nuevas son **PU-RT-xx** y las decisiones **D4.x**. En FreeRTOS la prioridad crece con el número (0 = '
        'tarea inactiva). Se usa "búfer" para buffer y "función de aviso" para callback.', size=20)])
 
@@ -174,7 +174,7 @@ add([H1('4.3 Arquitectura de tareas propuesta'),
         [['T_DSP', '1', '20', 'Datos del I2S / q_cmd', 'T = D = 21,3 ms', '4 kB', 'Conversión, banco de filtros, Σx², L_eq'],
          ['T_APP', '0', '10', 'q_evt / q_res (plazo 500 ms)', 'Esporádica; D = 50 ms', '4 kB', 'FSM, sesión, regla de piso, veredicto'],
          ['T_UI', '0', '8', 'Notificación', '≈ 235 ms', '6 kB', 'Dibujo de la pantalla'],
-         ['T_STOR', '0', '6', 'q_stor / q_lect', 'D = 1 s', '6 kB', 'Archivos de sesión en la microSD (FAT); lecturas para historial y CSV'],
+         ['T_STOR', '0', '6', 'q_stor / q_lect', 'D = 1 s', '6 kB', 'Archivos de sesión en la microSD (FAT); código de verificación de cada sesión; lecturas para historial y CSV'],
          ['T_NET', '0', '5', 'httpd_queue_work / red', 'D = 235 ms', '6 kB', 'Tarea de esp_http_server: HTTP y WebSocket (Cap. 6)'],
          ['T_XFER', '0', '4', 'Pedido asíncrono de httpd', 'Fondo; D = 1 s por trozo', '8 kB', 'Transferencias largas: OTA, CSV, historial (una a la vez)'],
          ['T_MON', '0', '2', 'Periódica', 'T = 1 s', '3 kB', 'Pilas, CPU; dueña del ADC1 (VBAT), de /CHG, /PGOOD, «fuente ≥ 1,5 A» y del I2C (RTC)'],
@@ -211,7 +211,9 @@ add([H1('4.4 Comunicación y sincronización'),
           'paneles'],
          ['q_lect, sb_lect', 'Cola y StreamBuffer', 'T_XFER ↔ T_STOR', '4 × 32 B + 4 kB', 'Pedidos de '
           'lectura de archivos y datos devueltos por trozos; T_STOR sigue siendo el único dueño de la microSD'],
-         ['q_stor', 'Cola', 'T_APP → T_STOR', '3 × 256 B', 'Registros de sesión; T_STOR confirma con un evento'],
+         ['q_stor', 'Cola', 'T_APP → T_STOR', '3 × 768 B', 'Registros de sesión inmutables con las condiciones aplicadas '
+          '(Capítulo 2, D2.4); T_STOR los escribe, calcula el código de verificación (SHA-256 por hardware) sobre los '
+          'bytes escritos y lo devuelve a T_APP por q_evt'],
          ['Contadores', 'Enteros atómicos de 32 bits', 'ISR I2S, T_DSP → T_MON', '—', 'Un solo escritor por '
           'contador; lectura sin bloqueo']],
         [1000, 1350, 2050, 1100, 3337], size=16),
@@ -460,7 +462,7 @@ add([H1('4.7 Robustez y supervisión'),
 add([H1('4.8 Plan de verificación'),
      KT(['ID', 'Procedimiento', 'Criterio de aceptación', 'Verifica'],
         [['PU-RT-01', 'Pruebas unitarias de la FSM de T_APP en el host (Unity), con la tabla de transiciones del '
-          'anexo (v0.3), incluidos los rechazos de escritura en flash', '100 % de las transiciones cubiertas',
+          'Capítulo 2 (Tabla 2.13), incluidos los rechazos de escritura en flash', '100 % de las transiciones cubiertas',
           'D4.3 · CU-01, CU-02, CU-07, CU-08, CU-10'],
          ['PU-RT-02', 'Tiempo de ejecución de T_DSP con contador de ciclos en 10⁵ bloques, con y sin Wi-Fi activo',
           'C máx. observado ≤ 6,2 ms; R ≤ D', 'RD-07 · D4.6'],
@@ -530,7 +532,10 @@ add([H1('4.9 Conclusiones y decisiones'),
           'margen de autonomía referido al Capítulo 5.'],
          ['0.2.2', 'Alineación con el Capítulo 6: T_NET es la tarea de esp_http_server; nueva T_XFER (prio 4) para '
           'transferencias largas; colas q_net, q_lect y StreamBuffer; q_evt de 64 B; T_MON dueña del I2C del RTC; '
-          'opciones de WebSocket, sockets, OTA firmada, reversión y recuperación de fábrica.']],
+          'opciones de WebSocket, sockets, OTA firmada, reversión y recuperación de fábrica.'],
+         ['0.2.3', 'Alineación con el Capítulo 2: q_stor de 3 × 768 B para el registro de sesión inmutable (D2.4); '
+          'T_STOR calcula el código de verificación sobre los bytes escritos; PU-RT-01 usa la Tabla 2.13; las '
+          'referencias al anexo de Ingeniería de Software pasan al Capítulo 2.']],
         [1100, 7737], size=17),
      H1('Referencias del capítulo'),
      *[P(r, size=20, align='left') for r in [

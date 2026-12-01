@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="960" viewBox="0 0 1460 960" font-family="Arial, Helvetica, sans-serif">
+<rect width="1460" height="960" fill="#fff"/>
+<circle cx="40" cy="420" r="11" fill="#222"/>
+<polyline points="51,420 45.0,420" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="60.0,413.0 45.0,420 60.0,427.0" fill="none" stroke="#333" stroke-width="2"/>
+<circle cx="150" cy="830" r="13" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="150" cy="830" r="7" fill="#222"/>
+<polyline points="150,732.0 150,817" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="143.0,802.0 150,817 157.0,802.0" fill="none" stroke="#333" stroke-width="2"/>
+<rect x="45.0" y="388.0" width="210" height="64" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="150" y="426" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">INICIO</text>
+<rect x="45.0" y="118.0" width="210" height="64" rx="16" fill="#eef4fb" stroke="#1e5e9f" stroke-width="2.2"/>
+<text x="150" y="156" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">ERROR</text>
+<rect x="435.0" y="383.0" width="250" height="74" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="560" y="420" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">REPOSO</text>
+<text x="560" y="440" font-size="12" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">entrada / escribir cal o piso pendiente</text>
+<rect x="295.0" y="118.0" width="210" height="64" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="400" y="156" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">CALIBRANDO</text>
+<rect x="655.0" y="118.0" width="210" height="64" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="760" y="156" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">MIDIENDO_PISO</text>
+<rect x="845.0" y="388.0" width="210" height="64" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="950" y="426" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">ESPERA</text>
+<rect x="1185.0" y="383.0" width="210" height="74" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="1290" y="420" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">MIDIENDO</text>
+<text x="1290" y="440" font-size="12" font-weight="normal" text-anchor="middle" fill="#555" font-style="italic">desborde / marcar pérdidas</text>
+<rect x="1185.0" y="668.0" width="210" height="64" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="1290" y="706" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">RESULTADO</text>
+<rect x="455.0" y="668.0" width="210" height="64" rx="16" fill="#fffbe6" stroke="#b07a00" stroke-width="2.2"/>
+<text x="560" y="706" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">ACTUALIZANDO</text>
+<rect x="45.0" y="668.0" width="210" height="64" rx="16" fill="#eef4fb" stroke="#1e5e9f" stroke-width="2.2"/>
+<text x="150" y="706" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">APAGADO</text>
+<polyline points="255,410 430,410" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="415.0,417.0 430,410 415.0,403.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="342" y="398" font-size="13" font-weight="normal" text-anchor="middle" fill="#333">autodiagnóstico OK</text>
+<text x="342" y="438" font-size="12" font-weight="normal" text-anchor="middle" fill="#555">/ confirmar imagen pendiente</text>
+<polyline points="130,388 130,182" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="137.0,197.0 130,182 123.0,197.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="122" y="280" font-size="13" font-weight="normal" text-anchor="end" fill="#333">falla de</text>
+<text x="122" y="295" font-size="13" font-weight="normal" text-anchor="end" fill="#333">micrófono o DSP</text>
+<polyline points="170,182 170,388" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="163.0,373.0 170,388 177.0,373.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="180" y="290" font-size="13" font-weight="normal" text-anchor="start" fill="#333">reintentar</text>
+<polyline points="500,383 420,182" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="432.1,193.3 420,182 419.0,198.5" fill="none" stroke="#333" stroke-width="2"/>
+<text x="445" y="300" font-size="13" font-weight="normal" text-anchor="end" fill="#333">calibrar</text>
+<polyline points="440,182 540,383" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="527.1,372.7 540,383 539.6,366.5" fill="none" stroke="#333" stroke-width="2"/>
+<text x="500" y="280" font-size="13" font-weight="normal" text-anchor="start" fill="#333">confirmar | cancelar</text>
+<text x="500" y="295" font-size="13" font-weight="normal" text-anchor="start" fill="#333">| inestable</text>
+<polyline points="620,383 720,182" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="719.6,198.5 720,182 707.1,192.3" fill="none" stroke="#333" stroke-width="2"/>
+<text x="655" y="215" font-size="13" font-weight="normal" text-anchor="end" fill="#333">medir piso</text>
+<text x="655" y="230" font-size="13" font-weight="normal" text-anchor="end" fill="#333">(técnico)</text>
+<polyline points="780,182 660,383" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="661.7,366.5 660,383 673.7,373.7" fill="none" stroke="#333" stroke-width="2"/>
+<text x="790" y="230" font-size="13" font-weight="normal" text-anchor="start" fill="#333">fin de 60 s y confirmar</text>
+<text x="790" y="245" font-size="13" font-weight="normal" text-anchor="start" fill="#333">| cancelar</text>
+<polyline points="690,405 845,405" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="830.0,412.0 845,405 830.0,398.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="768" y="395" font-size="13" font-weight="normal" text-anchor="middle" fill="#333">medir</text>
+<polyline points="845,435 690,435" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="705.0,428.0 690,435 705.0,442.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="768" y="455" font-size="13" font-weight="normal" text-anchor="middle" fill="#333">detener</text>
+<polyline points="1055,420 1185,420" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="1170.0,427.0 1185,420 1170.0,413.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="1120" y="410" font-size="13" font-weight="normal" text-anchor="middle" fill="#333">3 s</text>
+<polyline points="1290,452 1290,668" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="1283.0,653.0 1290,668 1297.0,653.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="1302" y="520" font-size="13" font-weight="normal" text-anchor="start" fill="#333">fin de integración /</text>
+<text x="1302" y="535" font-size="13" font-weight="normal" text-anchor="start" fill="#333">evaluar ISO; T_STOR</text>
+<text x="1302" y="550" font-size="13" font-weight="normal" text-anchor="start" fill="#333">cierra la sesión y</text>
+<text x="1302" y="565" font-size="13" font-weight="normal" text-anchor="start" fill="#333">calcula el código</text>
+<polyline points="1250,388 1250,330 610,330 610,383" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="603.0,368.0 610,383 617.0,368.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="1000" y="322" font-size="13" font-weight="normal" text-anchor="middle" fill="#333">detener / sesión interrumpida</text>
+<polyline points="1185,700 800,700 800,450 686,450" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="701.0,443.0 686,450 701.0,457.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="990" y="692" font-size="13" font-weight="normal" text-anchor="middle" fill="#333">aceptar | 60 s</text>
+<polyline points="520,452 520,668" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="513.0,653.0 520,668 527.0,653.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="508" y="550" font-size="13" font-weight="normal" text-anchor="end" fill="#333">OTA</text>
+<text x="508" y="565" font-size="13" font-weight="normal" text-anchor="end" fill="#333">(técnico)</text>
+<polyline points="600,668 600,452" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="607.0,467.0 600,452 593.0,467.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="612" y="550" font-size="13" font-weight="normal" text-anchor="start" fill="#333">imagen inválida</text>
+<text x="612" y="565" font-size="13" font-weight="normal" text-anchor="start" fill="#333">| 30 s sin datos</text>
+<polyline points="455,715 255,450" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="269.6,457.8 255,450 258.4,466.2" fill="none" stroke="#333" stroke-width="2"/>
+<text x="300" y="610" font-size="13" font-weight="normal" text-anchor="end" fill="#333">imagen válida /</text>
+<text x="300" y="625" font-size="13" font-weight="normal" text-anchor="end" fill="#333">reiniciar</text>
+<polyline points="450,457 255,690" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="259.3,674.0 255,690 270.0,683.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="262" y="650" font-size="13" font-weight="normal" text-anchor="end" fill="#333">pulsación larga</text>
+<polyline points="110,452 110,500 190,500 190,452" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="197.0,467.0 190,452 183.0,467.0" fill="none" stroke="#333" stroke-width="2"/>
+<text x="150" y="522" font-size="12" font-weight="normal" text-anchor="middle" fill="#333">imagen pendiente y autodiagnóstico</text>
+<text x="150" y="537" font-size="12" font-weight="normal" text-anchor="middle" fill="#333">fallido / revertir y reiniciar</text>
+<rect x="820" y="790" width="620" height="150" rx="0" fill="#fffde7" stroke="#b0a000" stroke-width="1.4"/>
+<text x="834" y="816" font-size="14" font-weight="normal" text-anchor="start" fill="#333">Desde cualquier estado: batería crítica → APAGADO (cerrar sesión y archivos);</text>
+<text x="834" y="837" font-size="14" font-weight="normal" text-anchor="start" fill="#333">falla fatal o perro guardián → INICIO (volcado de memoria).</text>
+<text x="834" y="858" font-size="14" font-weight="normal" text-anchor="start" fill="#333">Pulsación larga → APAGADO también desde RESULTADO y ERROR.</text>
+<text x="834" y="879" font-size="14" font-weight="normal" text-anchor="start" fill="#333">Batería baja y USB: avisos sin cambio de estado.</text>
+<text x="834" y="900" font-size="14" font-weight="normal" text-anchor="start" fill="#333">Escrituras en flash: solo en REPOSO y ACTUALIZANDO (D4.3);</text>
+<text x="834" y="921" font-size="14" font-weight="normal" text-anchor="start" fill="#333">en los demás estados se rechazan y se informa.</text>
+</svg>
