@@ -199,7 +199,10 @@ R['Requisitos de desempeño HW, SW o FW (incluyendo uso normal, almacenamiento, 
     B('**RD-03** [HW] (M) Ruido propio por banda al menos 5 dB por debajo del límite ISO correspondiente.', size=20),
     B('**RD-04** [HW+FW] (M) Rango hasta ≥ 100 dB SPL sin saturación; linealidad ±1,0 dB.', size=20),
     B('**RD-05** [FW] (M) Exactitud a 1 kHz tras calibración: ±0,5 dB respecto del calibrador.', size=20),
-    B('**RD-06** [FW+SW] (M) Integración configurable de 10 a 120 s (30 s por defecto); actualización de la indicación, en pantalla y en el panel web, cada ≤ 250 ms.', size=20),
+    B('**RD-06a** [FW] (M) Tiempo de integración configurable de 10 a 120 s (30 s por defecto).', size=20),
+    B('**RD-06b** [HW+FW] (M) Indicación en la pantalla del equipo actualizada cada ≤ 250 ms.', size=20),
+    B('**RD-06c** [FW+SW] (S) Indicación en el panel web actualizada cada ≤ 250 ms, con hasta 4 paneles '
+      'conectados y una latencia ≤ 300 ms en el 99 % de las instantáneas.', size=20),
     B('**RD-07** [FW] (M) Tiempo real sin pérdida de bloques (0 desbordes en 8 h) y uso de CPU del núcleo DSP ≤ 70 %.', size=20),
     B('**RD-08** [HW] (M) Autonomía ≥ 8 h con Wi-Fi activo; carga completa ≤ 4 h por USB-C con una fuente que anuncie ≥ 1,5 A (con una fuente de corriente por defecto, el equipo informa el tiempo estimado).', size=20),
     P('**Almacenamiento**', size=20, after=40, before=60, keep_next=True),
@@ -292,7 +295,7 @@ R['Requisitos normativos (seguridad eléctrica, compatibilidad electromagnética
 R['Otros requisitos esenciales para el diseño:'] = [
     B('Arquitectura de firmware modular y testeable; estilo de codificación según BARR-C / guía MISRA-C.', size=20),
     B('Trazabilidad entre requisitos, casos de uso, historias de usuario y ensayos (Capítulo 2). En la '
-      'especificación de requisitos (E1), RD-06 y RD-08 se separan en requisitos singulares y las exigencias '
+      'especificación de requisitos (E1), RD-08 se separa en requisitos singulares (como ya se hizo con RD-06) y las exigencias '
       'de interfaz, ambiente, seguridad, límites y características físicas se numeran como RD-15 a RD-19.', size=20),
     B('Wi-Fi protegido con WPA2/WPA3 y PMF, con contraseña aleatoria distinta por equipo (configurable); '
       'operaciones de técnico con PIN de 6 dígitos por desafío y respuesta; actualizaciones solo firmadas; sin '
@@ -333,7 +336,7 @@ S['Ensayos (propuestos para verificación de requerimientos)'] = [
        ['EN-03', 'RD-05, RD-10', 'Calibración con calibrador de 94 dB / 1 kHz; 10 repeticiones retirando y recolocando el calibrador', 'Lectura 94,0 ± 0,5 dB; desvío estándar ≤ 0,2 dB'],
        ['EN-04', 'RD-04', 'Tonos en escalones de 5 dB, de 30 a 100 dB SPL, comparados con el sonómetro de referencia', 'Error de linealidad ≤ ±1,0 dB'],
        ['EN-05', 'RD-01', 'Medición simultánea con el sonómetro de referencia en una sala y en una cabina real (ruido rosa y ambiente)', '±1,5 dB (250 Hz – 4 kHz); ±2 dB (125 Hz y 8 kHz)'],
-       ['EN-06', 'RD-06, RD-07', 'Funcionamiento continuo de 8 h con registro de desbordes, uso de CPU, pila y latencia, con 4 paneles conectados', '0 desbordes; CPU ≤ 70 %; actualización ≤ 250 ms; latencia hasta el panel ≤ 300 ms en el 99 % de las instantáneas'],
+       ['EN-06', 'RD-06a a RD-06c, RD-07', 'Funcionamiento continuo de 8 h con registro de desbordes, uso de CPU, pila y latencia, con 4 paneles conectados', '0 desbordes; CPU ≤ 70 %; actualización ≤ 250 ms; latencia hasta el panel ≤ 300 ms en el 99 % de las instantáneas'],
        ['EN-07', 'RD-08', 'Descarga completa con Wi-Fi activo, 4 paneles recibiendo y medición continua; luego, carga completa con una fuente USB-C que anuncie ≥ 1,5 A (y, a título informativo, con una fuente por defecto)', 'Autonomía ≥ 8 h; carga ≤ 4 h'],
        ['EN-08', 'RD-09', '1000 sesiones sintéticas y 50 cortes de energía aleatorios durante la escritura', 'Sin pérdida de sesiones cerradas ni corrupción de archivos'],
        ['EN-09', 'Ambiente', 'Piso de ruido con Wi-Fi activo (4 paneles recibiendo) frente a inactivo y con USB conectado; funcionamiento a 10 y 35 °C (según disponibilidad); descarga electrostática informal y teléfono móvil cercano (PU-HW-09)', 'Diferencia ≤ 1 dB; deriva ≤ 0,5 dB; sin daño ni reinicio'],
@@ -354,8 +357,8 @@ S['Ensayos (propuestos para verificación de requerimientos)'] = [
     H2('Criterio de cumplimiento del proyecto'),
     P('El proyecto se considerará:', size=20, after=40, keep_next=True),
     B('**Cumplido**, si se entregan E1 a E7 con su criterio de cumplimiento y se cumplen todos los ensayos.', size=20),
-    B('**Cumplido con observaciones**, si se cumplen todos los requisitos Must (RD-01 a RD-10, la parte de '
-      'EN-09 referida al Wi-Fi y al USB, y EN-05 en al menos una cabina real) y algún requisito Should (RD-11 a '
+    B('**Cumplido con observaciones**, si se cumplen todos los requisitos Must (RD-01 a RD-10 salvo RD-06c, la parte de '
+      'EN-09 referida al Wi-Fi y al USB, y EN-05 en al menos una cabina real) y algún requisito Should (RD-06c, RD-11 a '
       'RD-14, el resto de EN-09 y EN-11) no se cumple o no se puede ensayar. Cada uno se documenta en E6 con su '
       'causa, su impacto en el uso del equipo y una propuesta de mejora.', size=20),
     B('**No cumplido**, si algún requisito Must no se cumple. Si la causa es ajena al proyecto (por ejemplo, '

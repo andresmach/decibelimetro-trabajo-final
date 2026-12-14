@@ -70,7 +70,7 @@ add([H1('6.1 Enfoque del capítulo'),
        'reproducibles.'),
      H2('Requisitos que condicionan las comunicaciones'),
      KT(['Requisito', 'Enunciado (anteproyecto y Capítulo 2)', 'Consecuencia para las comunicaciones'],
-        [['RD-06', 'Indicación actualizada cada ≤ 250 ms en pantalla y en el panel web', 'Período de publicación '
+        [['RD-06b, RD-06c', 'Indicación actualizada cada ≤ 250 ms en pantalla y en el panel web', 'Período de publicación '
           'de 234,7 ms; latencia de extremo a extremo acotada (sección 6.6)'],
          ['RD-07', '0 desbordes en 8 h; CPU del núcleo DSP ≤ 70 %', 'La red no puede bloquear ni demorar a T_DSP '
           '(D4.5, D4.6)'],
@@ -415,7 +415,7 @@ add([H1('6.6 Integración con el firmware de tiempo real'),
        'TIM de cada baliza y el celular las retira según su **intervalo de escucha**, que elige él [5]. Por eso el '
        'peor caso teórico es de 458 ms y la antigüedad del dato en el panel puede llegar a ≈ 0,7 s. Con la '
        'pantalla encendida y tráfico cada 235 ms, los celulares suelen mantener la radio despierta, lo que da la '
-       'cifra típica de 40 ms. El período de actualización (234,7 ms) cumple RD-06 por construcción; para la '
+       'cifra típica de 40 ms. El período de actualización (234,7 ms) cumple RD-06b y RD-06c por construcción; para la '
        'latencia se adopta el criterio derivado **≤ 300 ms en el 99 % de las instantáneas con la pantalla '
        'encendida** (PU-COM-02), y el peor caso queda documentado.'),
      H2('Configuración y memoria'),
@@ -646,7 +646,7 @@ add([H1('6.12 Plan de verificación'),
           'D6.2 · CU-04 · HU-07'],
          ['PU-COM-02', 'Latencia: t_ms de cada instantánea frente a la hora de recepción en el navegador (desfase '
           'estimado con ping), 30 min con 1 y 4 clientes y la pantalla encendida', 'Período ≤ 250 ms; latencia '
-          '≤ 300 ms en el 99 %', 'RD-06 · D6.4'],
+          '≤ 300 ms en el 99 %', 'RD-06c · D6.4'],
          ['PU-COM-03', 'Un cliente se aleja o se apaga sin cerrar, con otros 3 clientes; una quinta pestaña',
           'Los demás reciben ≥ 99 % de las instantáneas; cierre del perdido ≤ 5 s midiendo y ≤ 15 s en REPOSO; la '
           'quinta recibe 1013', 'D6.4 · CU-04'],

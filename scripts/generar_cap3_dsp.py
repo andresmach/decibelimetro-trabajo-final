@@ -121,7 +121,7 @@ add([H1('3.1 Enfoque del capítulo'),
           'Escala digital del micrófono; aritmética de punto flotante'],
          ['RD-05', 'Exactitud ±0,5 dB a 1 kHz tras calibración',
           'Error de ganancia entre bandas acotado; constante de calibración'],
-         ['RD-06', 'Integración 10 a 120 s; refresco ≤ 250 ms',
+         ['RD-06a, RD-06b', 'Integración 10 a 120 s; refresco en pantalla ≤ 250 ms',
           'Integración lineal por bloques; acumuladores sin pérdida de precisión'],
          ['RD-07', 'Tiempo real sin pérdidas; CPU del núcleo DSP ≤ 70 %',
           'Costo computacional acotado; multitasa; biblioteca ESP-DSP'],
@@ -405,7 +405,7 @@ add([H1('3.7 Del filtro al nivel de presión sonora'),
      P('El firmware procesa bloques de 1024 muestras de entrada (21,3 ms). Cada banda acumula la suma de '
        'cuadrados del bloque en float32 y la vuelca en un acumulador de **doble precisión** por sesión: en 120 s '
        'la banda de 8 kHz suma 5,8 millones de muestras y en float32 los incrementos se perderían frente al '
-       'acumulado. La indicación se refresca cada **11 bloques (≈ 235 ms)**, de modo que cumple RD-06.'),
+       'acumulado. La indicación se refresca cada **11 bloques (≈ 235 ms)**, de modo que cumple RD-06b y RD-06c.'),
      P('El tiempo de establecimiento de la cadena, medido con un tono en f_m que se enciende en t = 0 hasta '
        'quedar dentro de ±0,1 dB, es de **60 ms en la banda de 125 Hz** y de menos de 1 ms en la de 8 kHz. Al '
        'iniciar una medición se descartan 0,5 s, ocho veces ese valor. El descarte queda cubierto por la espera '
@@ -420,7 +420,7 @@ add([H1('3.7 Del filtro al nivel de presión sonora'),
          ['30 s', '0,08', '0,06', '0,04', '0,03', '0,02', '0,02', '0,01']],
         [1100] + [962] * 7, size=17, center_cols=tuple(range(8))),
      CAP('Tabla 3.8. Desvío estándar del L_eq [dB] según el tiempo de integración.'),
-     P('El mínimo de 10 s de RD-06 da un desvío de 0,15 dB en la banda más baja, y los 30 s por defecto lo '
+     P('El mínimo de 10 s de RD-06a da un desvío de 0,15 dB en la banda más baja, y los 30 s por defecto lo '
        'bajan a 0,08 dB. Ambos son compatibles con la exactitud pedida. El ruido real de una cabina no es '
        'estacionario, así que estos valores son una cota inferior.')])
 
@@ -516,7 +516,7 @@ add([H1('3.10 Plan de verificación del procesamiento'),
          ['EN-05', 'Sistema', 'Comparación con el sonómetro de referencia (ruido rosa y cabina real)',
           '±1,5 dB (250 Hz – 4 kHz); ±2 dB (125 Hz y 8 kHz); ajusta C_b', 'RD-01'],
          ['EN-06', 'Sistema', 'Funcionamiento de 8 h con registro de CPU, desbordes y latencia',
-          'CPU ≤ 70 %; 0 desbordes; refresco ≤ 250 ms', 'RD-06, RD-07'],
+          'CPU ≤ 70 %; 0 desbordes; refresco ≤ 250 ms', 'RD-06a a RD-06c, RD-07'],
          ['EN-09', 'Sistema', 'Piso de ruido con Wi-Fi activo frente a inactivo',
           'Diferencia ≤ 1 dB', 'Ambiente']],
         [1150, 1350, 2700, 2500, 1137], size=16),

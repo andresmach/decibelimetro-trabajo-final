@@ -18,7 +18,7 @@ from cap_common import H1, PB, CAP, KT, Figuras, ensamblar  # noqa: E402
 
 TPL, FIG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FIGURA = Figuras(FIG, 'C2')
-VERSION = '0.2'
+VERSION = '0.2.1'
 W_FIG = 15.5
 
 body = []
@@ -76,7 +76,7 @@ cu('CU-02', 'Medir cabina', 'Fonoaudiólogo/a', 'Must',
        '6b. Hora no confirmada (reloj sin sincronizar): la sesión queda marcada y no sirve para certificar.',
    post='Sesión inmutable registrada: fecha, cabina, operador, L_eq por banda, veredicto, condiciones aplicadas, '
         'marcas y código de verificación. Queda disponible para el servidor de gestión (CU-12).',
-   traz='RD-01, RD-03, RD-04, RD-06, RD-07, RD-08, RD-09, Interfaz, Ambiente · HU-01, HU-04, HU-05, HU-06 · '
+   traz='RD-01, RD-03, RD-04, RD-06a, RD-06b, RD-07, RD-08, RD-09, Interfaz, Ambiente · HU-01, HU-04, HU-05, HU-06 · '
         'D2.4, D3.5, D3.8, D4.2, D4.3, D6.7 · PU-RT-03, PU-RT-06 · EN-04, EN-05, EN-06, EN-07, EN-09, EN-11')
 cu('CU-03', 'Evaluar conformidad ISO 8253-1', '(incluido)', 'Must',
    act='— (caso incluido por CU-02)',
@@ -103,7 +103,7 @@ cu('CU-04', 'Ver medición en tiempo real', 'Fonoaudiólogo/a', 'Should',
    alt='2a. Pérdida de conexión: el panel se reconecta, pide el estado actual y la medición no se ve afectada.\n'
        '2b. Ya hay 4 clientes conectados: el sistema rechaza el quinto indicando «intente más tarde».',
    post='Sin cambios de estado en el instrumento.',
-   traz='RD-06, Interfaz · HU-07 · D6.1, D6.3 · PU-COM-02, PU-COM-03, PU-COM-05, PU-COM-06 · EN-06, EN-11')
+   traz='RD-06c, Interfaz · HU-07 · D6.1, D6.3 · PU-COM-02, PU-COM-03, PU-COM-05, PU-COM-06 · EN-06, EN-11')
 cu('CU-05', 'Generar informe de sesión', 'Fonoaudiólogo/a', 'Should',
    act='Fonoaudiólogo/a; Servidor de gestión',
    desc='Produce un informe imprimible de una sesión para adjuntarlo al protocolo audiológico.',
@@ -146,7 +146,7 @@ cu('CU-07', 'Configurar instrumento', 'Técnico/a', 'Must',
        '2a. Cambio de contraseña o canal del Wi-Fi: se aplica al confirmar y los clientes deben reconectarse.\n'
        '3a. Valor fuera de rango: se rechaza indicando el rango válido.',
    post='Configuración nueva vigente y registrada. Las sesiones anteriores no cambian (D2.4).',
-   traz='RD-06, Seguridad · HU-10 · D3.7, D4.8, D6.5 · PU-RT-09, PU-COM-07 · EN-11')
+   traz='RD-06a, Seguridad · HU-10 · D3.7, D4.8, D6.5 · PU-RT-09, PU-COM-07 · EN-11')
 cu('CU-08', 'Actualizar firmware (OTA)', 'Técnico/a', 'Should',
    act='Técnico/a',
    desc='Carga una nueva imagen de firmware por Wi-Fi.',
@@ -271,7 +271,9 @@ TRZ = [
     ('RD-03', 'CU-02, CU-03, CU-10', 'HU-14', 'PU-HW-01', 'EN-02'),
     ('RD-04', 'CU-02', '—', 'PU-DSP-04', 'EN-04'),
     ('RD-05', 'CU-01', 'HU-03', 'PU-DSP-03, PU-RT-08', 'EN-03'),
-    ('RD-06', 'CU-02, CU-04, CU-07', 'HU-01, HU-07, HU-10', 'PU-COM-02, PU-COM-03', 'EN-06'),
+    ('RD-06a', 'CU-02, CU-07', 'HU-01, HU-10', 'PU-RT-08', 'EN-06'),
+    ('RD-06b', 'CU-02', 'HU-01', '—', 'EN-06'),
+    ('RD-06c', 'CU-04', 'HU-07', 'PU-COM-02, PU-COM-03', 'EN-06'),
     ('RD-07', 'CU-02', 'HU-01', 'PU-DSP-02, PU-RT-02 a 04, PU-COM-04', 'EN-06'),
     ('RD-08', 'CU-02', 'HU-06', 'PU-RT-07, PU-HW-02, PU-HW-05', 'EN-07'),
     ('RD-09', 'CU-02, CU-05, CU-06, CU-09, CU-12', 'HU-08, HU-09, HU-12', 'PU-RT-06, PU-COM-11, PU-COM-12', 'EN-08'),
@@ -484,7 +486,9 @@ add([H1('2.3 Interesados y requisitos'),
          ['RD-03', 'Ruido propio ≥ 5 dB bajo el límite ISO', 'Adecuación funcional (corrección)', 'ISO 8253-1; D3.2', 'E', 'EN-02'],
          ['RD-04', 'Hasta ≥ 100 dB SPL; linealidad ±1,0 dB', 'Adecuación funcional (corrección)', 'IEC 61672-1', 'E', 'EN-04'],
          ['RD-05', 'Exactitud a 1 kHz ±0,5 dB tras calibrar', 'Adecuación funcional (corrección)', 'IEC 60942 [15]', 'E', 'EN-03'],
-         ['RD-06', 'Integración 10–120 s; indicación cada ≤ 250 ms', 'Eficiencia de desempeño (comportamiento temporal)', 'Usuario', 'A + E', 'EN-06'],
+         ['RD-06a', 'Integración configurable de 10 a 120 s', 'Adecuación funcional (completitud)', 'Usuario', 'D + E', 'EN-06'],
+         ['RD-06b', 'Pantalla actualizada cada ≤ 250 ms', 'Eficiencia de desempeño (comportamiento temporal)', 'Usuario', 'A + E', 'EN-06'],
+         ['RD-06c', 'Panel web cada ≤ 250 ms; latencia ≤ 300 ms (99 %)', 'Eficiencia de desempeño (comportamiento temporal)', 'Usuario', 'A + E', 'EN-06'],
          ['RD-07', '0 desbordes en 8 h; CPU DSP ≤ 70 %', 'Eficiencia de desempeño (utilización de recursos)', 'Diseño (Cap. 4)', 'A + E', 'EN-06'],
          ['RD-08', 'Autonomía ≥ 8 h; carga ≤ 4 h', 'Eficiencia de desempeño (utilización de recursos)', 'Usuario', 'A + E', 'EN-07'],
          ['RD-09', '≥ 1000 sesiones, sin corrupción ante cortes', 'Fiabilidad (tolerancia a fallas)', 'Usuario', 'E', 'EN-08'],
@@ -506,7 +510,7 @@ add([H1('2.3 Interesados y requisitos'),
        'verificables y tienen un ensayo asociado. Se encontraron tres problemas:'),
      KT(['ID', 'Hallazgo', 'Criterio', 'Tratamiento'],
         [['H2.9', 'RD-06 y RD-08 enuncian dos requisitos cada uno (integración y actualización; autonomía y carga)',
-          'Singular', 'Separar en RD-06a/b y RD-08a/b en la ERS (D2.5)'],
+          'Singular', 'RD-06 ya separado en RD-06a (integración), RD-06b (pantalla) y RD-06c (panel web); RD-08a/b en la ERS (D2.5)'],
          ['H2.10', 'Cinco grupos de exigencias del anteproyecto no tienen identificador: «Interfaz», «Ambiente», '
           '«Seguridad», «Límites y tolerancias» y «Características físicas»', 'Conforme (identificación única, '
           'necesaria para la trazabilidad)', 'Numerarlos como RD-15 a RD-19 en la ERS (D2.5); hasta su '
@@ -988,7 +992,10 @@ add([PB(), H1('2.10 Conclusiones y decisiones'),
           '25010:2023 e IEEE 29148:2018; modelo de dominio con condiciones aplicadas; diagramas de secuencia, '
           'componentes, despliegue y estados; plan por MoSCoW con HU-11 dividida; riesgos, métricas y estimación; '
           'Scrumban; CI reproducible; trazabilidad comprobada por el generador; especificaciones en el Apéndice '
-          '2.A. Registro: revision_egm/registro_cap2_v0.2.md.']],
+          '2.A. Registro: revision_egm/registro_cap2_v0.2.md.'],
+         ['0.2.1', '14/12/2026', 'RD-06 separado en RD-06a (integración, Must), RD-06b (pantalla, Must) y RD-06c '
+          '(panel web, Should), a partir del criterio de cumplimiento del anteproyecto; trazas de CU-02, CU-04 y CU-07 '
+          'actualizadas.']],
         [1000, 1400, 6437], size=17),
      H1('Referencias del capítulo'),
      P('[1] ISO/IEC/IEEE 29148:2018, Systems and software engineering — Life cycle processes — Requirements engineering.', size=18),
