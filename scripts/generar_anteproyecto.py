@@ -191,33 +191,34 @@ R['Requisitos de desempeño HW, SW o FW (incluyendo uso normal, almacenamiento, 
       'decisiones de diseño y ensayos (EN-xx). Entre corchetes se indica dónde se implementa: [HW] hardware '
       '(componentes electrónicos, alimentación, gabinete); [FW] firmware (programa que corre en el '
       'microcontrolador ESP32-S3); [SW] software que corre fuera del equipo (panel web en el navegador y '
-      'servidor de gestión). Ver "Siglas y abreviaturas" al final.', size=18, italic=True),
+      'servidor de gestión). La letra entre paréntesis es la prioridad MoSCoW, la misma que usa el '
+      'Capítulo 2: (M) Must, imprescindible para dar por cumplido el proyecto; (S) Should, deseable. Ver "Siglas y abreviaturas" al final.', size=18, italic=True),
     P('**Uso normal**', size=20, after=40, keep_next=True),
-    B('**RD-01** [HW+FW] Medición simultánea del Leq en 7 bandas de octava (125 a 8000 Hz).', size=20),
-    B('**RD-02** [FW] Filtros de octava dentro de las máscaras de IEC 61260-1 clase 2.', size=20),
-    B('**RD-03** [HW] Ruido propio por banda al menos 5 dB por debajo del límite ISO correspondiente.', size=20),
-    B('**RD-04** [HW+FW] Rango hasta ≥ 100 dB SPL sin saturación; linealidad ±1,0 dB.', size=20),
-    B('**RD-05** [FW] Exactitud a 1 kHz tras calibración: ±0,5 dB respecto del calibrador.', size=20),
-    B('**RD-06** [FW+SW] Integración configurable de 10 a 120 s (30 s por defecto); actualización de la indicación, en pantalla y en el panel web, cada ≤ 250 ms.', size=20),
-    B('**RD-07** [FW] Tiempo real sin pérdida de bloques (0 desbordes en 8 h) y uso de CPU del núcleo DSP ≤ 70 %.', size=20),
-    B('**RD-08** [HW] Autonomía ≥ 8 h con Wi-Fi activo; carga completa ≤ 4 h por USB-C con una fuente que anuncie ≥ 1,5 A (con una fuente de corriente por defecto, el equipo informa el tiempo estimado).', size=20),
+    B('**RD-01** [HW+FW] (M) Medición simultánea del Leq en 7 bandas de octava (125 a 8000 Hz).', size=20),
+    B('**RD-02** [FW] (M) Filtros de octava dentro de las máscaras de IEC 61260-1 clase 2.', size=20),
+    B('**RD-03** [HW] (M) Ruido propio por banda al menos 5 dB por debajo del límite ISO correspondiente.', size=20),
+    B('**RD-04** [HW+FW] (M) Rango hasta ≥ 100 dB SPL sin saturación; linealidad ±1,0 dB.', size=20),
+    B('**RD-05** [FW] (M) Exactitud a 1 kHz tras calibración: ±0,5 dB respecto del calibrador.', size=20),
+    B('**RD-06** [FW+SW] (M) Integración configurable de 10 a 120 s (30 s por defecto); actualización de la indicación, en pantalla y en el panel web, cada ≤ 250 ms.', size=20),
+    B('**RD-07** [FW] (M) Tiempo real sin pérdida de bloques (0 desbordes en 8 h) y uso de CPU del núcleo DSP ≤ 70 %.', size=20),
+    B('**RD-08** [HW] (M) Autonomía ≥ 8 h con Wi-Fi activo; carga completa ≤ 4 h por USB-C con una fuente que anuncie ≥ 1,5 A (con una fuente de corriente por defecto, el equipo informa el tiempo estimado).', size=20),
     P('**Almacenamiento**', size=20, after=40, before=60, keep_next=True),
-    B('**RD-09** [HW+FW] Registro de ≥ 1000 sesiones en microSD, sin corrupción ante un corte de energía.', size=20),
-    B('**RD-14** [FW+SW] Informe verificable: cada informe identifica el equipo (número de serie y versión de '
+    B('**RD-09** [HW+FW] (M) Registro de ≥ 1000 sesiones en microSD, sin corrupción ante un corte de energía.', size=20),
+    B('**RD-14** [FW+SW] (S) Informe verificable: cada informe identifica el equipo (número de serie y versión de '
       'firmware), la sesión y las condiciones aplicadas, y lleva un código de verificación que lo vincula con '
       'el registro guardado, que es inmutable; el servidor de gestión detecta un PDF modificado o una sesión '
       'alterada después de sincronizarse (Capítulo 2).', size=20),
-    B('**RD-12** [HW+FW] Guardado entre −10 y 50 °C y de 10 a 90 % de humedad relativa sin condensación, sin '
+    B('**RD-12** [HW+FW] (S) Guardado entre −10 y 50 °C y de 10 a 90 % de humedad relativa sin condensación, sin '
       'pérdida de la calibración, la configuración ni los registros, que se conservan sin alimentación '
       '(memoria no volátil y microSD). Consumo con el equipo apagado ≤ 100 µA, de modo que la batería '
       'conserve ≥ 50 % de carga tras 3 meses guardado.', size=20),
     P('**Manipulación**', size=20, after=40, before=60, keep_next=True),
-    B('**RD-13** [HW] Resiste una caída de 1 m sobre piso duro dentro de su estuche y sigue funcionando, con '
+    B('**RD-13** [HW] (S) Resiste una caída de 1 m sobre piso duro dentro de su estuche y sigue funcionando, con '
       'la calibración dentro de ±0,5 dB. El micrófono tiene una protección (pantalla antiviento o tapa) y los '
       'conectores USB-C y microSD quedan protegidos del polvo durante el transporte.', size=20),
     P('**Mantenimiento**', size=20, after=40, before=60, keep_next=True),
-    B('**RD-10** [FW] Factor de calibración persistente con fecha; aviso de vencimiento a los 12 meses.', size=20),
-    B('**RD-11** [FW] Actualización de firmware OTA con reversión automática ante falla.', size=20),
+    B('**RD-10** [FW] (M) Factor de calibración persistente con fecha; aviso de vencimiento a los 12 meses.', size=20),
+    B('**RD-11** [FW] (S) Actualización de firmware OTA con reversión automática ante falla.', size=20),
     B('Verificación con calibrador antes de cada jornada; transporte en estuche; batería reemplazable.', size=20),
 ]
 R['Interfaz con el usuario:'] = [
@@ -300,15 +301,29 @@ R['Otros requisitos esenciales para el diseño:'] = [
 ]
 
 S['Entregables principales del proyecto (con fecha)'] = [
-    T(['N.º', 'Entregable', 'Fecha'],
-      [['E1', 'Especificación de requisitos (ERS), modelo de casos de uso e historias de usuario, plan de ensayos', '15/01/2027'],
-       ['E2', 'Informe de diseño del banco de filtros y scripts de verificación contra IEC 61260-1', '26/02/2027'],
-       ['E3', 'Firmware v0.5: captura y DSP validados en placa de desarrollo, con pruebas unitarias y medición del tiempo de ejecución en la placa', '31/03/2027'],
-       ['E4', 'Esquemático, PCB, lista de materiales y gabinete del prototipo', '30/04/2027'],
-       ['E5', 'Prototipo integrado v1.0 (hardware, firmware, interfaz local y web)', '11/06/2027'],
-       ['E6', 'Informe de ensayos y verificación de requisitos (incluye el ensayo en cabina real)', '09/07/2027'],
-       ['E7', 'Informe final, manuales de usuario y técnico, y repositorio publicado', '30/07/2027']],
-      [700, 6538, 1600], center_cols=(0, 2)),
+    T(['N.º', 'Entregable', 'Criterio de cumplimiento', 'Fecha'],
+      [['E1', 'Especificación de requisitos (ERS), modelo de casos de uso e historias de usuario, plan de ensayos',
+        'Cada RD es singular, verificable y tiene prioridad, y se traza a ≥ 1 CU o HU y a ≥ 1 ensayo; cada ensayo '
+        'define procedimiento, instrumental, criterio de aceptación e incertidumbre máxima admitida; aprobado por el director', '15/01/2027'],
+       ['E2', 'Informe de diseño del banco de filtros y scripts de verificación contra IEC 61260-1',
+        'Las 7 bandas quedan dentro de la máscara clase 2 con los coeficientes en float32, todos los polos dentro del '
+        'círculo unidad; los scripts reproducen resultados y figuras sin intervención manual', '26/02/2027'],
+       ['E3', 'Firmware v0.5: captura y DSP validados en placa de desarrollo, con pruebas unitarias y medición del tiempo de ejecución en la placa',
+        'EN-01 aprobado en la placa (modo de prueba); pruebas unitarias aprobadas en la integración continua; '
+        'tiempo de ejecución dentro del presupuesto del Capítulo 4 y 1 h sin desbordes', '31/03/2027'],
+       ['E4', 'Esquemático, PCB, lista de materiales y gabinete del prototipo',
+        'Sin errores de ERC ni DRC; lista de verificación del Capítulo 5 cerrada; archivos de fabricación '
+        'enviados y gabinete impreso que aloja la placa', '30/04/2027'],
+       ['E5', 'Prototipo integrado v1.0 (hardware, firmware, interfaz local y web)',
+        'Todos los CU Must se ejecutan de punta a punta sobre el prototipo, sin PC (calibrar, medir, veredicto, '
+        'registro); versión v1.0 etiquetada en el repositorio', '11/06/2027'],
+       ['E6', 'Informe de ensayos y verificación de requisitos (incluye el ensayo en cabina real)',
+        'Cada EN ejecutado (o su omisión justificada), con resultado, incertidumbre y veredicto; matriz RD → EN → '
+        'resultado completa; EN-05 hecho en al menos una cabina real', '09/07/2027'],
+       ['E7', 'Informe final, manuales de usuario y técnico, y repositorio publicado',
+        'Informe aprobado por el director; manual de usuario probado por al menos un/a fonoaudiólogo/a; el '
+        'repositorio permite compilar el firmware y regenerar los resultados desde cero', '30/07/2027']],
+      [600, 3200, 3938, 1100], size=17, center_cols=(0, 3)),
 ]
 
 S['Ensayos (propuestos para verificación de requerimientos)'] = [
@@ -328,6 +343,28 @@ S['Ensayos (propuestos para verificación de requerimientos)'] = [
        ['EN-13', 'RD-13', 'Caídas de 1 m sobre piso duro dentro del estuche (6 caras); luego, verificación funcional y con calibrador', 'Funciona; lectura 94,0 ± 0,5 dB'],
        ['EN-14', 'RD-14', '20 informes válidos; 20 con identificador o código alterado; 10 PDF con un valor modificado; una sesión alterada en la microSD después de sincronizarse', '«Coincide» con datos idénticos; «No coincide» en el 100 % de los alterados; alarma de integridad']],
       [800, 1100, 4100, 2838], size=17, center_cols=(0, 1)),
+    H2('Regla de decisión de cada ensayo'),
+    B('Se sigue el criterio de conformidad de IEC 61672-1 e IEC 61260-1: un ensayo **cumple** si la desviación '
+      'medida queda dentro del criterio de aceptación **y** la incertidumbre expandida del ensayo (k = 2) no '
+      'supera la incertidumbre máxima admitida que fija el plan de ensayos (E1). Si la desviación queda dentro '
+      'pero la incertidumbre es mayor que la admitida (por ejemplo, por el instrumental de referencia '
+      'disponible), el resultado es **no concluyente** y se informa así; no cuenta como cumplido.', size=20),
+    B('En los ensayos que cuentan eventos (EN-06, EN-08, EN-10 y EN-14) el criterio se aplica directamente, '
+      'sin incertidumbre.', size=20),
+    H2('Criterio de cumplimiento del proyecto'),
+    P('El proyecto se considerará:', size=20, after=40, keep_next=True),
+    B('**Cumplido**, si se entregan E1 a E7 con su criterio de cumplimiento y se cumplen todos los ensayos.', size=20),
+    B('**Cumplido con observaciones**, si se cumplen todos los requisitos Must (RD-01 a RD-10, la parte de '
+      'EN-09 referida al Wi-Fi y al USB, y EN-05 en al menos una cabina real) y algún requisito Should (RD-11 a '
+      'RD-14, el resto de EN-09 y EN-11) no se cumple o no se puede ensayar. Cada uno se documenta en E6 con su '
+      'causa, su impacto en el uso del equipo y una propuesta de mejora.', size=20),
+    B('**No cumplido**, si algún requisito Must no se cumple. Si la causa es ajena al proyecto (por ejemplo, '
+      'no conseguir el sonómetro de referencia, o que el ruido propio de los micrófonos MEMS disponibles no '
+      'alcance RD-03), el alcance se renegocia con el director mediante el control de cambios (Capítulo 2) '
+      'antes de E6, y no después de conocer los resultados.', size=20),
+    B('En términos del objetivo general, el criterio central es que el prototipo verifique una cabina real '
+      'frente a ISO 8253-1, con un resultado que concuerde con el sonómetro de referencia (EN-05), y deje un '
+      'registro de esa medición.', size=20),
 ]
 
 TAREAS = [
