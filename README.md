@@ -20,6 +20,7 @@ revisores independientes sin contexto previo); los registros de cada revisión e
 | `comunicaciones/` | Sesgo del promedio en dB, ocupación del canal, enlace, latencia, memoria, seguridad y OTA (Python) |
 | `figuras/` | Figuras (SVG fuente y PNG) |
 | `scripts/` | Generadores de los documentos `.docx` y de los diagramas |
+| `libro/` | Libro de avance (PDF): estado general y todos los documentos, con los pendientes resaltados |
 | `revision_egm/` | Borradores revisados (PDF/TXT) y registros de cada ronda de revisión |
 | `plantilla/` | Plantilla del anteproyecto de la carrera |
 
@@ -44,6 +45,9 @@ python3 -I scripts/generar_cap3_dsp.py $T figuras capitulos/Cap3_DSP_Banco_Octav
 python3 -I scripts/generar_cap4_rtos.py $T figuras capitulos/Cap4_RTOS_Firmware.docx
 python3 -I scripts/generar_cap5_hw.py $T figuras capitulos/Cap5_Hardware.docx
 python3 -I scripts/generar_cap6_com.py $T figuras capitulos/Cap6_Comunicaciones.docx
+
+# Libro de avance (requiere además XeLaTeX y la fuente Inter)
+python3 -I scripts/generar_libro.py libro/Libro_avance.pdf
 ```
 
 Los documentos se editan en los scripts, no en los `.docx`.
