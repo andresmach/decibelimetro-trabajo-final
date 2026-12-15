@@ -29,7 +29,7 @@ add([P('', after=600),
      P('Analizador autónomo de ruido ambiente por bandas de octava para la verificación de cabinas '
        'audiométricas según ISO 8253-1', size=24, align='center', after=1200),
      P('**Autor:** Andrés Machtey', size=24, align='left', after=100),
-     P('**Director propuesto:** Esp. Víctor Valotto (FIUNER)', size=24, align='left', after=100),
+     P('**Director:** Esp. Víctor Valotto (FIUNER)', size=24, align='left', after=100),
      P(f'**Versión:** {VERSION} · Noviembre de 2026', size=24, align='left', after=100),
      P('**Material reproducible:** comunicaciones/analisis_comunicaciones.py, comunicaciones/graficos_com.gp, '
        'comunicaciones/resultados/ y scripts/diagrama_com.py', size=20, align='left', after=100),

@@ -1,7 +1,7 @@
 # Analizador autónomo de ruido ambiente por bandas de octava (ISO 8253-1)
 
 Trabajo final de la **Especialización en Sistemas Embebidos — FI-UNER**.
-Autor: Andrés Machtey · Director propuesto: Esp. Víctor Valotto (FIUNER).
+Autor: Andrés Machtey · Director: Esp. Víctor Valotto (FIUNER).
 
 El trabajo se organiza en capítulos; cada uno analiza el mismo proyecto desde el enfoque de una materia de la
 carrera. Cada capítulo se revisa con el método **Elephant–Goldfish** (un redactor con todo el contexto y tres
@@ -53,7 +53,7 @@ Los documentos se editan en los scripts, no en los `.docx`.
 | Documento | Versión |
 |---|---|
 | Anteproyecto | alineado con los Cap. 2 a 6 (558 h) |
-| Cap. 2 — Ingeniería de Software | 0.2 (reemplaza al anexo de IS v0.5, retirado) |
+| Cap. 2 — Ingeniería de Software | 0.2.1 (reemplaza al anexo de IS v0.5, retirado) |
 | Cap. 3 — DSP | 0.2 |
 | Cap. 4 — Tiempo real | 0.2.3 |
 | Cap. 5 — Hardware | 0.2.1 |
