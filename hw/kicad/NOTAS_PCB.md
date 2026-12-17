@@ -1,10 +1,10 @@
 # PCB de la placa principal, borrador 0.1 (16/12/2026)
 
-Placa de 72 × 146 mm y 4 capas: señales y masa / masa / 3,3 V / señales y masa. 124 componentes; los SMD van todos en
+Placa de 72 × 146 mm y 4 capas: señales y masa / masa / 3,3 V / señales y masa. 128 elementos; los SMD van todos en
 la cara frontal. J2 (celda), J3 (NTC) y J4 (micrófono) son pasantes y van en la trasera.
-Archivos: `placa_principal/decibelimetro.kicad_pcb`, `placa_v0.1.png` (vistas) y `armado_v0.1.pdf`.
+Archivos: `placa_principal/decibelimetro.kicad_pcb`, `placa_v0.1.png`, `vista_placa_v0.1.html` (vista 3D, se abre en el navegador) y `armado_v0.1.pdf`.
 
-**NO PEDIR TODAVÍA:** falta confirmar la pantalla y hacer la revisión independiente.
+**NO PEDIR TODAVÍA:** falta comprobar la pantalla comprada y hacer la revisión independiente.
 
 ## Verificado
 
@@ -25,10 +25,13 @@ trae vías de 0,2 mm. Celda, 1,2 mm; entrada USB, 0,6 mm; salida del cargador, 0
 
 ## A revisar o confirmar
 
-1. **Pantalla:** orden de los 14 pines, sentido (pin 1 a la izquierda, visto de frente), medidas y perforaciones. Si el
-   conector del módulo queda espejado, se invierte la alimentación. El contorno de 50 × 86 mm es un supuesto.
-2. **Espesor:** con un zócalo de bajo perfil (5 mm) el equipo ronda los 36 a 38 mm, contra los ≈ 35 mm de las
-   especificaciones. Un zócalo común de 8,5 mm suma más. Opciones: soldar el módulo o aceptar el espesor.
+1. **Pantalla: MSP2807 soldado directo (decidido el 16/12/2026).** Según el plano del fabricante coinciden el conector
+   (pin 1 a la izquierda visto de frente) y los cuatro agujeros H5 a H8. Se fija con tornillos M3 y separadores de
+   2,5 mm. Comprobarlo con el módulo en la mano antes de pedir la placa.
+   **Orden de armado:** cerrar el puente J1 del módulo (queda tapado), probar la placa sin pantalla y recién después
+   soldarla. Los puntos de prueba del micrófono (TP3, TP6, TP7 y TP8) quedan tapados; luego se mide en J4, por atrás.
+   Cortar los pines que sobresalen atrás, cerca de la celda. Quedan 2,54 mm entre placas: nada alto debajo (D4 se movió).
+2. **Espesor:** ≈ 37 mm estimados, contra los ≈ 35 mm de las especificaciones. Se resuelve o se acepta con la carcasa.
 3. **Disipación del cargador:** 4 vías térmicas al plano de masa; medir la temperatura (PU-HW-06).
 4. **Pista del I2S:** ≈ 125 mm dentro de la placa, más el cable del vástago. Verificar la señal (PU-HW-07).
 5. **USB D+/D−:** 18 mm, trazados en paralelo sin cálculo de impedancia (USB de 12 Mbit/s).
@@ -39,3 +42,9 @@ trae vías de 0,2 mm. Celda, 1,2 mm; entrada USB, 0,6 mm; salida del cargador, 0
 `generar_pcb.py` ubica y `rutear.py` (con `rutear.cpp`) rutea. Ambos **sobrescriben** su salida: no usarlos después de
 editar a mano. La netlist sale de `kicad-cli sch export netlist`. `generar_esquematico.py` reinicia el `.kicad_pro`:
 después hay que correr `generar_pcb.py`, que repone las clases de pista.
+
+## Prueba en dos capas (16/12/2026)
+
+Con la misma ubicación y los 3,3 V como pista de 0,4 mm, se rutearon todas las señales. Quedaron por cerrar 2 uniones
+de masa. En la zona del ESP32 y la alimentación, la mejor cara de masa cubre el 75 % (en 4 capas, el plano interno cubre
+el 94 % y es de una sola pieza). No se adoptó: D5.7 sigue en 4 capas.

@@ -20,7 +20,7 @@ Con ILIM = 1,36 A la carga a 0,8 A se mantiene mientras el sistema consuma menos
 
 ## Por confirmar antes del PCB
 
-- Módulo TFT (ver también `NOTAS_PCB.md`): orden de los 14 pines, tensión de VCC, corriente de retroiluminación y perforaciones.
+- Módulo TFT: elegido el MSP2807, soldado directo (ver `NOTAS_PCB.md`).
 - Módulo ICS-43434 elegido y conector desmontable del vástago (J4 es el conector interno).
 - Temperatura máxima de carga de la celda comprada (muchas admiten 45 °C y el corte típico es ≈ 47 °C).
 - Altura de los pulsadores según la carcasa; S2 (servicio) puede ser más bajo.

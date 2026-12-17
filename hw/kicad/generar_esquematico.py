@@ -164,7 +164,7 @@ HOJAS = [
          [TPT('TP1', 'VSYS'), TPT('TP2', '3V3_D'), TPT('TP3', '3V3_MIC'), TPT('TP4', 'VBAT'), TPT('TP5', 'GND'),
           FLAG(1, 'VBUS'), FLAG(2, 'GND'), FLAG(3, 'VSYS'), FLAG(4, 'VBUS_F'), FLAG(5, 'VMIC_IN'), FLAG(6, 'VBAT_RTC')]
          + [dict(ref=f'H{i}', lib='Mechanical:MountingHole', val='M3', fp='MountingHole:MountingHole_3.2mm_M3',
-                 pins={}, tipo='v') for i in range(1, 5)], (2, 10)),
+                 pins={}, tipo='v') for i in range(1, 9)], (2, 10)),
     ]),
     ('control', 'ESP32-S3 y periféricos', [
         ('Módulo ESP32-S3 (Tabla 5.7)', '', 12, 14, 130, 172,
@@ -196,9 +196,9 @@ HOJAS = [
           R('R38', '100k', '3V3_D', 'SD_DET'), C('C19', '10u 10V', '3V3_D', fp=C5), C('C20', '100n', '3V3_D')],
          (2, 52)),
         ('Pantalla TFT 2,8" (módulo de 14 pines)',
-         'Orden de pines de los módulos ILI9341 tipo MSP2807: CONFIRMAR con el módulo comprado.',
+         'Módulo MSP2807 soldado directo, con su puente J1 cerrado (VCC = 3,3 V).',
          146, 126, 130, 120,
-         [U('J6', 'Connector_Generic:Conn_01x14', 'TFT 2.8 SPI', 'Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical',
+         [U('J6', 'Connector_Generic:Conn_01x14', 'TFT 2.8 SPI', 'Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical',
             {'1': '3V3_D', '2': 'GND', '3': 'TFT_CS', '4': 'TFT_RST', '5': 'TFT_DC', '6': 'TFT_MOSI', '7': 'TFT_SCLK',
              '8': 'TFT_LED', **{str(i): 'NC' for i in range(9, 15)}}, 34, 38)],
          [R('R39', '33', 'TFT_SCLK_R', 'TFT_SCLK'), R('R40', '10k', '3V3_D', 'TFT_RST'), C('C21', '100n', 'TFT_RST'),
