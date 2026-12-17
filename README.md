@@ -61,7 +61,7 @@ Los documentos se editan en los scripts, no en los `.docx`.
 | Cap. 2 — Ingeniería de Software | 0.2.1 (reemplaza al anexo de IS v0.5, retirado) |
 | Cap. 3 — DSP | 0.2 |
 | Cap. 4 — Tiempo real | 0.2.3 |
-| Cap. 5 — Hardware | 0.2.2 |
+| Cap. 5 — Hardware | 0.2.3 |
 | Cap. 6 — Comunicaciones | 0.2.2 |
 
 ## Aviso

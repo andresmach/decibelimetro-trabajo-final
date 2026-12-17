@@ -26,11 +26,11 @@ li b{flex:0 0 42px;font-weight:600;color:var(--ac)}li button:hover{background:co
 <div id="v"><canvas id="c" aria-label="Modelo 3D de la placa"></canvas><div id="msg">Cargando la placa…</div>
 <div class="bar" id="arr"><button id="b-ang">En ángulo</button><button id="b-fre">Frente</button><button id="b-dor">Dorso</button>
 <select id="capa" aria-label="Qué se muestra"><option value="">Placa armada</option><option value="top">Sin componentes</option><option value="l1">Capa 1: señales y masa</option><option value="l2">Capa 2: masa</option><option value="l3">Capa 3: 3,3 V</option><option value="l4">Capa 4: señales y masa</option></select></div>
-<div class="bar" id="aba"><button id="b-tft" aria-pressed="false">Pantalla</button><button id="b-cel" aria-pressed="false">Celda 18650</button></div></div>
+<div class="bar" id="aba"><button id="b-tft" aria-pressed="true">Pantalla</button><button id="b-cel" aria-pressed="false">Celda 18650</button></div></div>
 <aside><div><h1>Placa del decibelímetro</h1><p class="s">Borrador 0.1, todavía no apto para fabricar. 72 × 146 mm, 4 capas, 128 elementos.</p></div>
 <div id="info" aria-live="polite"></div>
 <input id="q" type="search" placeholder="Buscar: R12, cargador, VBUS…" aria-label="Buscar componente"><ul id="l"></ul>
-<p class="s">La pantalla es un bloque con las medidas del plano del MSP2807; la celda tiene medidas y posición supuestas. El USB-C, el cargador y el reloj usan modelos 3D parecidos, no los exactos. Las capas se ven siempre desde el frente.</p></aside>
+<p class="s">La pantalla tiene las medidas del plano del MSP2807 y muestra una imagen inventada de ejemplo; la celda tiene medidas y posición supuestas. El USB-C, el cargador y el reloj usan modelos 3D parecidos, no los exactos. Las capas se ven siempre desde el frente.</p></aside>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1099,8 +1099,12 @@ const cara=(k,g,y)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:c
 const top_=cara('top',new THREE.PlaneGeometry(72,146).rotateX(-Math.PI/2),1.61),bot=cara('bottom',new THREE.PlaneGeometry(72,146).rotateX(Math.PI/2).rotateY(Math.PI),-.01);
 const comps=new THREE.Group();comps.scale.setScalar(1/300);E.add(comps);
 const caja=(w,h,d,c,x,y,z,g)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m)};
-const tft=new THREE.Group(),cel=new THREE.Group();tft.visible=cel.visible=false;E.add(tft,cel);
-caja(50,1.6,86,0xa32020,0,4.94,-21,tft);caja(50,4,69.2,0x111111,0,7.74,-23,tft);caja(43.2,.1,57.6,0x24517e,0,9.8,-25.9,tft);caja(35.6,2.54,2.5,0x1a1a1a,0,2.87,20,tft);for(const x of[-22,22])for(const z of[-61,15.08])caja(5,2.54,5,0xd8d4cc,x,2.87,z,tft);
+const tft=new THREE.Group(),cel=new THREE.Group();tft.visible=true;cel.visible=false;E.add(tft,cel);
+caja(50,1.6,86,0xa32020,0,4.94,-21,tft);caja(50,4,69.2,0x111111,0,7.74,-24,tft);{const k=document.createElement('canvas');k.width=480;k.height=640;const g=k.getContext('2d'),w=(s,x,y,f,c,a='left')=>{g.font=f+' Barlow,"Segoe UI",sans-serif';g.fillStyle=c;g.textAlign=a;g.fillText(s,x,y)};
+g.fillStyle='#0d1b2a';g.fillRect(0,0,480,640);w('Ruido de la cabina',24,50,'600 32px','#fff');w('Ejemplo',456,50,'500 24px','#9db4c8','right');g.fillStyle='#1d7a46';g.fillRect(24,76,432,84);w('CUMPLE',240,134,'600 48px','#fff','center');
+[['125',30],['250',24],['500',19],['1k',17],['2k',15],['4k',14],['8k',17]].forEach(([b,v],i)=>{const x=32+i*61,h=v*9;g.fillStyle='#4fb3e8';g.fillRect(x,560-h,44,h);w(v,x+22,548-h,'600 26px','#fff','center');w(b,x+22,594,'500 24px','#9db4c8','center')});w('Hz',456,626,'500 22px','#9db4c8','right');w('dB por banda',24,200,'500 24px','#9db4c8');
+const t=new THREE.CanvasTexture(k);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(43.2,57.6).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t}));m.position.set(0,9.76,-25.9);tft.add(m)}
+for(const x of[-22,22])for(const z of[-61,15.08]){const m=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,2,24),new THREE.MeshLambertMaterial({color:0xc4c4c4}));m.position.set(x,6.74,z);tft.add(m)}caja(35.6,2.54,2.5,0x1a1a1a,0,2.87,20,tft);for(const x of[-22,22])for(const z of[-61,15.08])caja(5,2.54,5,0xd8d4cc,x,2.87,z,tft);
 {const g=(r,l,c,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,48).rotateX(Math.PI/2),new THREE.MeshLambertMaterial({color:c}));m.position.set(0,-12.5,z);cel.add(m)};g(9.2,66,0x3f6fb0,-27);g(9,69,0xc9c9c9,-27);g(3,72,0xc9c9c9,-28)}
 const sel=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0xff3d00,depthTest:false}));sel.visible=false;sel.renderOrder=9;E.add(sel);
 const ver=(x,y,z,d,tx=0,ty=0,tz=0)=>{const a=cv.clientWidth/cv.clientHeight,k=d*Math.max(1,.62/a);const v=new THREE.Vector3(x,y,z).normalize().multiplyScalar(k);O.target.set(tx,ty,tz);cam.position.set(tx+v.x,ty+v.y,tz+v.z);O.update();dib()};

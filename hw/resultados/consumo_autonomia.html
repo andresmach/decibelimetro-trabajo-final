@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consumo y autonomía</title>
+<meta name="claude:search" content="Gráficos del consumo por componente y de la autonomía estimada del decibelímetro con una celda 18650 de 3000 mAh, contra el requisito de 8 horas. Dos controles permiten probar otros consumos del ESP32 y de la luz de fondo en el peor caso. Barras azules sobre blanco, con tabla de valores.">
+<style>
+:root{color-scheme:light;--s:#fff;--t:#191919;--t2:#666;--g:#e7e7e7;--b:#c2c2c2;--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#9a9a9a;--bad:#dc3c3d;--ok:#0aac23}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--s:#191919;--t:#efefef;--t2:#9c9c9c;--g:#303030;--b:#474747;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#7d7d7d}}
+:root[data-theme=dark]{color-scheme:dark;--s:#191919;--t:#efefef;--t2:#9c9c9c;--g:#303030;--b:#474747;--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#7d7d7d}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--s);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:auto;padding:32px 20px 56px}h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 12px;max-width:20ch;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:52px 0 4px}h3{font-size:15px;font-weight:600;margin:18px 0 4px}p{margin:0;max-width:68ch}.s{color:var(--t2);font-size:15px}
+.f{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center;padding:5px 0}.f>span{font-size:15px}
+.pl{position:relative;height:22px;margin-right:56px}.ba{position:absolute;left:0;top:0;height:22px;background:var(--c1);border-radius:0 4px 4px 0}
+.v{position:absolute;top:0;line-height:22px;padding-left:7px;font-size:15px;font-weight:600;white-space:nowrap}
+#au{position:relative}.ref{position:absolute;top:26px;bottom:0;border-left:1.5px dashed var(--t2);pointer-events:none}.ref span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:14px;color:var(--t2);padding-bottom:2px}
+#au{padding-top:28px}.st{display:flex;gap:2px}.st i{height:22px;display:block;font-style:normal;color:#fff;font-size:14px;line-height:22px;padding-left:7px;white-space:nowrap}.st i:last-of-type{border-radius:0 4px 4px 0}
+[tabindex]:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--t);outline-offset:2px}[data-k]:hover{filter:brightness(1.1)}
+.le{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 10px;font-size:14px;color:var(--t2)}.le i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.co{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;margin:16px 0 6px}label{font-size:15px;display:block}label b{float:right}input{width:100%;height:44px;margin:0;accent-color:var(--c1)}
+#re{font-size:20px;font-weight:600;margin:4px 0 6px}#re i{font-style:normal;margin-right:8px}svg{display:block;width:100%;height:300px;overflow:visible}svg text{fill:var(--t2);font-size:14px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--t);color:var(--s);font-size:14px;line-height:1.4;padding:7px 10px;border-radius:6px;max-width:260px;white-space:pre-line}#tip[hidden]{display:none}
+details{margin-top:44px;border-top:1px solid var(--g);padding-top:6px}summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:24px}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--g);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-weight:600}
+@media(max-width:600px){.f{grid-template-columns:1fr;gap:1px}.co{grid-template-columns:1fr}#au .f>span{background:var(--s);position:relative;z-index:1;width:max-content;padding-right:6px}}
+</style></head><body><main>
+<h1>Llega a las 8 horas, con poco margen en el peor caso</h1>
+<p>Con la celda gastada, a 10 °C y con todo encendido, la batería duraría 8,7 h. El requisito RD-08 pide 8 h. En esa condición alcanza con que el ESP32 consuma unos 21 mA más de lo supuesto para no cumplir.</p>
+<p class="s" style="margin-top:10px">Son cálculos con consumos supuestos, todavía sin medir. Se confirman en PU&#8209;HW&#8209;02 y EN&#8209;07.</p>
+<h2>Cuánto dura la batería</h2><p class="s">Horas estimadas con una celda 18650 de 3000 mAh</p><div id="au"></div>
+<h2>En qué se va la corriente</h2><p class="s">Consumo en mA, según el modo. La radio Wi-Fi está siempre recibiendo.</p><div class="le" id="le"></div><div id="co"></div>
+<h2>Cuánto puede fallar la suposición</h2><p class="s">Autonomía en el peor caso (celda al 80 % de su vida, 10 °C) según el consumo del ESP32. Mové los controles para probar.</p>
+<div class="co"><label for="esp">ESP32 con Wi-Fi <b id="vesp"></b><input type="range" id="esp" min="130" max="230" value="170"></label><label for="luz">Luz de la pantalla <b id="vluz"></b><input type="range" id="luz" min="0" max="80" value="40"></label></div>
+<p id="re" aria-live="polite"></p><svg id="li" role="img" aria-label="Autonomía según el consumo del ESP32"></svg>
+<p style="margin-top:20px">La pantalla elegida es el MSP2807. La ficha de su panel indica 60 mA para la luz de fondo a pleno, más que los 40 mA supuestos acá. Con 60 mA fijos el peor caso baja a 8,0 h, justo en el límite: el firmware tiene que limitar el brillo. Con 3,3 V la corriente real puede ser menor; hay que medirla.</p>
+<details><summary>Ver los valores en tabla</summary><div class="sc" id="ta"></div></details>
+<p class="s">Fuente: hw/analisis_potencia.py (Capítulo 5). No incluye la reducción automática de la luz ni el apagado del Wi-Fi sin clientes, que alargarían la autonomía.</p>
+</main><div id="tip" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),n=(x,d=1)=>x.toFixed(d).replace('.',',');
+const M=['Medición','Reposo','Peor caso'],G=[['ESP32 con Wi-Fi',145,130,170],['Luz de la pantalla',20,8,40],['Transmisión a 4 paneles',7,1,7],['Controlador de pantalla',5,5,5],['LED',2,1,5],['microSD, micrófono, reloj y reguladores',1.7,.71,3.7]];
+const tot=M.map((_,m)=>G.reduce((a,g)=>a+g[m+1],0));
+const O=[[7,3.6],[5,3.5]],util=r=>{const v=3.5+tot[0]/1000*.25*r;return 100-(O[1][0]+(v-O[1][1])/(O[0][1]-O[1][1])*2)};
+const B=[['Celda nueva, 25 °C',1,1],['Fin de vida (80 % de capacidad)',.8,1.5],['Fin de vida y 10 °C',.72,2]],cap=b=>3000*util(b[2])/100*b[1],C=cap(B[2]);
+const MX=20;
+$('au').innerHTML=B.map(b=>`<h3>${b[0]}</h3>`+M.map((m,i)=>{const h=cap(b)/tot[i];return`<div class="f"><span>${m}</span><div class="pl"><div class="ba" tabindex="0" style="width:${h/MX*100}%" data-k="${b[0]}\n${m}: ${n(h)} h con ${n(tot[i])} mA\n${n(h-8)} h sobre las 8 h exigidas"></div><span class="v" style="left:${h/MX*100}%">${n(h)} h</span></div></div>`}).join('')).join('')+'<div class="ref" id="ref"><span>Exigido: 8 h</span></div>';
+$('le').innerHTML=G.map((g,i)=>`<span><i style="background:var(--c${i+1})"></i>${g[0]}</span>`).join('');
+$('co').innerHTML=M.map((m,k)=>`<div class="f"><span>${m}</span><div class="pl"><div class="st" style="width:${tot[k]/240*100}%">${G.map((g,i)=>`<i tabindex="0" style="flex:${g[k+1]} 1 0;background:var(--c${i+1});${i?'padding:0':''}" data-k="${g[0]}\n${n(g[k+1])} mA, ${n(g[k+1]/tot[k]*100,0)} % del modo ${m.toLowerCase()}">${i?'':n(g[k+1],0)}</i>`).join('')}</div><span class="v" style="left:${tot[k]/240*100}%">${n(tot[k],0)} mA</span></div></div>`).join('');
+$('ta').innerHTML=`<table><tr><th>Consumo [mA]</th>${M.map(m=>`<th>${m}</th>`).join('')}</tr>${G.map(g=>`<tr><td>${g[0]}</td>${g.slice(1).map(x=>`<td>${n(x)}</td>`).join('')}</tr>`).join('')}<tr><th>Total</th>${tot.map(x=>`<th>${n(x)}</th>`).join('')}</tr></table><table><tr><th>Autonomía [h], exigido 8</th>${M.map(m=>`<th>${m}</th>`).join('')}</tr>${B.map(b=>`<tr><td>${b[0]}</td>${tot.map(t=>`<td>${n(cap(b)/t)}</td>`).join('')}</tr>`).join('')}</table><table><tr><th>ESP32 en el peor caso, con luz de 40 mA</th><th>Autonomía [h]</th></tr>${[170,190,210,230].map(e=>`<tr><td>${e} mA</td><td>${n(C/(tot[2]-170+e))}</td></tr>`).join('')}</table>`;
+const resto=tot[2]-210,hs=(e,l)=>C/(e+l+resto);let ex=null;
+const linea=()=>{const e=+$('esp').value,l=+$('luz').value,h=hs(e,l),w=$('li').clientWidth||600,H=300,x0=34,x1=w-14,y0=H-44,y1=12,X=v=>x0+(v-130)/100*(x1-x0),Y=v=>y0-(v-5)/8*(y0-y1),ok=h>=8;
+$('vesp').textContent=e+' mA';$('vluz').textContent=l+' mA';
+const t=C/8-l-resto;$('re').innerHTML=`<i style="color:var(--${ok?'ok':'bad'})">${ok?'✓':'✕'}</i>${n(h)} h: ${ok?'cumple':'no cumple'} las 8 h`;
+let p='';for(let v=130;v<=230;v+=2)p+=(p?'L':'M')+X(v).toFixed(1)+' '+Y(hs(v,l)).toFixed(1);
+let o='';for(const v of[6,8,10,12])o+=`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--g)"/><text x="${x0-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+for(const v of[130,150,170,190,210,230])o+=`<text x="${X(v)}" y="${y0+20}" text-anchor="${v==230?'end':v==130?'start':'middle'}">${v}</text>`;
+o+=`<line x1="${x0}" x2="${x1}" y1="${y0}" y2="${y0}" stroke="var(--b)"/><text x="${x1}" y="${H-3}" text-anchor="end">Consumo del ESP32 (mA)</text><text x="${x0}" y="${H-3}">Horas</text><line x1="${x0}" x2="${x1}" y1="${Y(8)}" y2="${Y(8)}" stroke="var(--t2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${x0+6}" y="${Y(8)+18}">Exigido: 8 h</text><path d="${p}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round"/>`;
+if(ex!=null)o+=`<line x1="${X(ex)}" x2="${X(ex)}" y1="${y1}" y2="${y0}" stroke="var(--b)"/><circle cx="${X(ex)}" cy="${Y(hs(ex,l))}" r="4" fill="var(--c1)" stroke="var(--s)" stroke-width="2"/>`;
+o+=`<circle cx="${X(e)}" cy="${Y(h)}" r="6" fill="var(--c1)" stroke="var(--s)" stroke-width="2"/><text x="${X(e)+(X(e)>w-90?-12:12)}" y="${Y(h)-12}" text-anchor="${X(e)>w-90?'end':'start'}" style="fill:var(--t);font-weight:600">${n(h)} h</text>`;
+$('li').innerHTML=o;$('li').g={x0,x1,l,t}};
+const tip=(s,x,y)=>{const t=$('tip');t.textContent=s;t.hidden=false;const r=t.getBoundingClientRect();t.style.left=Math.max(8,Math.min(innerWidth-r.width-8,x+12))+'px';t.style.top=(y-r.height-12<8?y+18:y-r.height-12)+'px'},no=()=>$('tip').hidden=true;
+for(const e of document.querySelectorAll('[data-k]')){e.setAttribute('role','img');e.setAttribute('aria-label',e.dataset.k);e.onpointermove=v=>tip(e.dataset.k,v.clientX,v.clientY);e.onpointerleave=no;e.onfocus=()=>{const r=e.getBoundingClientRect();tip(e.dataset.k,r.left,r.top)};e.onblur=no}
+$('li').onpointermove=v=>{const g=$('li').g,r=$('li').getBoundingClientRect();ex=Math.round(Math.max(130,Math.min(230,130+(v.clientX-r.left-g.x0)/(g.x1-g.x0)*100)));linea();tip(`ESP32: ${ex} mA\nAutonomía: ${n(hs(ex,g.l))} h\nExigido: 8 h`,v.clientX,v.clientY)};$('li').onpointerleave=()=>{ex=null;no();linea()};
+$('esp').oninput=$('luz').oninput=linea;
+const pone=()=>{const a=$('au').getBoundingClientRect(),p=document.querySelector('#au .pl').getBoundingClientRect();$('ref').style.left=p.left-a.left+p.width*8/MX+'px';linea()};
+const tam=new ResizeObserver(pone);tam.observe($('au'));
+const hot=self.claude?.hot,ini=d=>{if(d?.e){$('esp').value=d.e;$('luz').value=d.l}pone()};hot?.snapshot?.(()=>({e:$('esp').value,l:$('luz').value}));hot?.ready?hot.ready(ini):ini(hot?.data);
+}</script></body></html>

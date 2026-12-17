@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capítulo 5 — Diseño de hardware: alimentación, micrófono, PCB y gabinete (v0.2.2).
+"""Capítulo 5 — Diseño de hardware: alimentación, micrófono, PCB y gabinete (v0.2.3).
 
 Uso (desde anteproyecto/):
   python3 -I scripts/generar_cap5_hw.py "../ModeloAnteproyecto(1).docx" figuras capitulos/Cap5_Hardware.docx
@@ -15,7 +15,7 @@ from cap_common import H1, PB, CAP, EQ, KT, Figuras, ensamblar  # noqa: E402
 
 TPL, FIG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FIGURA = Figuras(FIG, 'C5')
-VERSION = '0.2.2 (revisada con el método Elephant–Goldfish; ajustada con el esquemático v0.1)'
+VERSION = '0.2.3 (revisada con el método Elephant–Goldfish; ajustada con el esquemático v0.1)'
 
 body = []
 add = body.extend
@@ -474,6 +474,8 @@ add([H1('5.11 Conclusiones y decisiones'),
      H2('Pendientes'),
      B('Medir los consumos reales del ESP32-S3 en modo punto de acceso (PU-HW-02): son el principal riesgo para el '
        'margen de RD-08.'),
+     B('Medir la corriente de la retroiluminación del MSP2807 a 3,3 V y fijar en el firmware el límite de brillo '
+       '(Anexo A).'),
      B('Confirmar en las hojas de datos la condición de la PSR del ICS-43434.'),
      B('Revisar el esquemático y el PCB en KiCad (E4, borradores en hw/kicad/) y documentarlos en este capítulo. El '
        'primer prototipo usa un módulo comercial con el ICS-43434.'),
@@ -494,7 +496,8 @@ add([H1('5.11 Conclusiones y decisiones'),
           'fábrica; ≈ 7 mA de transmisión en el presupuesto: peor caso de 8,7 h; consumo apagado ≈ 12,65 µA.'],
          ['0.2.2', 'Ajustes al capturar el esquemático: polaridad con dos N-MOSFET en el retorno; comparador de CC doble '
           'alimentado desde VBUS; ILIM de 1,36 A; temporizador de carga de 7,5 h; NTC con B = 3950; respaldo del RTC '
-          'habilitado por firmware. Figura 5.2 actualizada.']],
+          'habilitado por firmware. Figura 5.2 actualizada.'],
+         ['0.2.3', 'Anexo A con los gráficos de consumo y autonomía; pantalla MSP2807 y límite de brillo.']],
         [1100, 7737], size=17),
      H1('Referencias del capítulo'),
      *[P(r, size=20, align='left') for r in [
@@ -513,7 +516,25 @@ add([H1('5.11 Conclusiones y decisiones'),
          'sección 38.3.',
          '[11] Horowitz, P.; Hill, W. The Art of Electronics, 3.ª ed. Cambridge University Press, 2015.',
          '[12] Bogatin, E. Signal and Power Integrity — Simplified, 3.ª ed. Prentice Hall, 2018.',
-         '[13] Micro Crystal. RV-3028-C7 Extreme Low Power Real-Time Clock Module — Application Manual.']]])
+         '[13] Micro Crystal. RV-3028-C7 Extreme Low Power Real-Time Clock Module — Application Manual.',
+         '[14] LCDwiki. MSP2807, 2.8inch SPI Module ILI9341: ficha, plano y especificación del panel QD-TFT2803.']]])
+
+# ───────────── Anexo A ─────────────
+add([PB(), H1('Anexo A. Consumo y autonomía estimados'),
+     P('Los gráficos resumen el presupuesto de consumo y la autonomía de la sección 5.4. **Son cálculos con consumos '
+       'supuestos**, que se reemplazan por mediciones en PU-HW-02 y EN-07.'),
+     *FIGURA('cap5_anexo_consumo.png', 13,
+             'Figura A.1. Arriba: autonomía con una celda 18650 de 3000 mAh, frente a las 8 h de RD-08. Abajo: '
+             'consumo por componente en cada modo.'),
+     *FIGURA('cap5_anexo_sensibilidad.png', 13,
+             'Figura A.2. Autonomía en el peor caso (fin de vida, 10 °C) según el consumo del ESP32-S3, con 40 mA de '
+             'retroiluminación.'),
+     P('**Margen.** El peor caso da 8,7 h. Si el ESP32-S3 consume ≈ 21 mA más que los 170 mA supuestos, la autonomía '
+       'baja de 8 h.'),
+     P('**Límite de brillo.** La pantalla elegida es el módulo MSP2807. La especificación de su panel indica 60 mA de '
+       'retroiluminación a pleno brillo [14], más que los 40 mA del presupuesto. Con 60 mA permanentes el peor caso '
+       'queda en 8,0 h, sin margen. Por eso el firmware limita la retroiluminación, por PWM, a un promedio de 40 mA. '
+       'El valor del PWM se fija midiendo la corriente con el módulo alimentado a 3,3 V.')])
 
 ensamblar(TPL, body, FIGURA, OUT)
 print('OK', OUT)
