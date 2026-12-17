@@ -50,3 +50,19 @@ después hay que correr `generar_pcb.py`, que repone las clases de pista.
 Con la misma ubicación y los 3,3 V como pista de 0,4 mm, se rutearon todas las señales. Quedaron por cerrar 2 uniones
 de masa. En la zona del ESP32 y la alimentación, la mejor cara de masa cubre el 75 % (en 4 capas, el plano interno cubre
 el 94 % y es de una sola pieza). No se adoptó: D5.7 sigue en 4 capas.
+
+## Térmica: ¿disipador o ventilación? (17/12/2026)
+
+Peor caso de PU-HW-06: sala a 35 °C, cargando y midiendo, ≈ 2,1 W dentro del gabinete → ≈ 43 °C adentro.
+
+| Pieza | Disipa | Resistencia térmica | T_J estimada | Límite |
+|---|---|---|---|---|
+| Cargador U4 (BQ24074), celda a 3,0 V | 1,71 W | 44,5 °C/W (QFN con pad y 4 vías) | ≈ 119 °C | 125 °C: ahí baja solo la corriente de carga |
+| Cargador U4, celda a 3,5 V | 1,31 W | 44,5 °C/W | ≈ 101 °C | 125 °C |
+| Regulador U5 (TLV75733P), USB conectado | 0,25 W | 231 °C/W (JEDEC) | ≈ 102 °C | 125 °C |
+| Regulador U6 (LP5907, micrófono) | < 1 mW | — | ≈ ambiente | — |
+
+Conclusión: **sin disipador y sin ventilador.** Los planos de cobre internos hacen de disipador. Un ventilador
+metería ruido en la cabina, justo lo que el equipo mide. El cargador se protege solo: a 125 °C reduce la
+corriente y la carga tarda más. El límite real es la **celda** (≈ 45 °C para cargar), y lo cuida el NTC. Ranuras de
+ventilación: opcionales, sobre el cargador, a definir con la carcasa. Todo se confirma midiendo en PU-HW-06.
