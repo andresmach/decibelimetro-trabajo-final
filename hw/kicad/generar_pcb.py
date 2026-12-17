@@ -43,7 +43,8 @@ POS = {
     # encendido y LDO digital
     'Q5': (49.5, 109.5, 180), 'C7': (54, 109, 0), 'R19': (54, 110.6, 0), 'R20': (49.6, 106.9, 0),
     'D5': (54.2, 106.7, 0), 'D6': (59, 106.7, 0), 'D7': (63.3, 106.7, 0), 'R22': (59, 109, 0),
-    'Q6': (45.3, 109.5, 0), 'R21': (45.3, 106.9, 0), 'U5': (46.5, 114.5, 180), 'C8': (49.6, 114.5, 270),
+    'Q6': (45.3, 109.5, 0), 'R21': (45.3, 106.9, 0), 'R45': (50.8, 104.2, 0), 'C23': (41.8, 109.4, 90),
+    'JP1': (53.2, 102.0, 0), 'C24': (36.0, 22.0, 0), 'U5': (46.5, 114.5, 180), 'C8': (49.6, 114.5, 270),
     'C9': (43.4, 114.5, 90),
     # riel y conector del micrófono (J4 en la cara trasera)
     'R23': (53, 14.3, 180), 'C10': (53, 11, 270), 'U6': (49.4, 11, 180), 'C11': (46, 11, 270),
@@ -77,7 +78,7 @@ ETIQUETAS = [('MEDIR', 12, 95.9), ('CAL', 28, 95.9), ('MENU', 44, 95.9), ('ENC.'
 
 ETIQUETAS_TP = {'TP1': 'VSYS', 'TP2': '3V3', 'TP3': '3V3M', 'TP4': 'VBAT', 'TP5': 'GND', 'TP6': 'BCLK', 'TP7': 'WS',
                 'TP8': 'SD', 'TP9': 'TX', 'TP10': 'RX', 'TP11': ''}
-SERIGRAFIA = {'J6': (16.5, 93), 'U8': (32, 133.2), 'J5': (8.8, 118), 'J1': (68, 125), 'U7': (29, 108.4), 'D12': (36, 106), 'Q8': (49, 87), 'Q4': (60.5, 75.4), 'Q3': (63.9, 80.2), 'Q6': (42.6, 110.5), 'U4': (60.3, 111.8), 'U5': (46.5, 112.3)}
+SERIGRAFIA = {'J6': (16.5, 93), 'U8': (32, 133.2), 'J5': (8.8, 118), 'J1': (68, 125), 'U7': (29, 108.4), 'D12': (36, 106), 'Q8': (49, 87), 'Q4': (60.5, 75.4), 'Q3': (63.9, 80.2), 'Q6': (45.2, 105.3), 'U4': (60.3, 111.8), 'U5': (46.5, 112.3)}
 # pistas de potencia trazadas a mano en la cara frontal: (red, ancho, puntos)
 PISTAS = [
     ('VBAT', 1.2, [(66, 80), (69.8, 80), (69.8, 108), (69, 108.8), (63.6, 108.8), (62, 110.4), (61.05, 111.6), (61.05, 113.5)]),
@@ -186,10 +187,12 @@ def bajadas(b, N, fps):
                             continue
                         forma = q.GetEffectiveShape(pn.F_Cu)
                         if forma.Collide(fv, sep) or (q.GetNetname() != red and forma.Collide(ft, sep)) or \
-                                (q.GetDrillSize().x and (q.GetPosition() - v).EuclideanNorm() < q.GetDrillSize().x / 2 + mm(.15 + .3)):
+                                (q.GetDrillSize().x and (q.GetPosition() - v).EuclideanNorm() < q.GetDrillSize().x / 2 + mm(.15 + .5)):
                             ok = False; break
                     if ok:
                         for t in b.GetTracks():
+                            if t.GetClass() == 'PCB_VIA' and (t.GetPosition() - v).EuclideanNorm() < mm(.85):
+                                ok = False; break      # 0,5 mm entre agujeros
                             if t.GetNetname() == red and t.GetClass() != 'PCB_VIA':
                                 continue
                             forma = t.GetEffectiveShape()
@@ -235,6 +238,9 @@ def main(net, salida):
         f.SetFPID(pn.LIB_ID(lib, nom))
         f.SetReference(ref); f.SetValue(c['val'])
         f.SetPath(pn.KIID_PATH(c['ruta'])); f.SetSheetname(c['hoja']); f.SetSheetfile(c['arch'])
+        if ref == 'U8':        # sin las 12 vías de 0,2 mm del pad de masa (queda unido por las de alrededor)
+            for p in [p for p in f.Pads() if p.GetNumber() == '41' and p.GetDrillSize().x]:
+                f.Remove(p)
         b.Add(f)
         for p in f.Pads():
             n = info.get((ref, p.GetNumber()))

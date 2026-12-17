@@ -44,7 +44,7 @@ def C(ref, val, a, b='GND', fp=C3):
 
 
 def TVS(ref, net):
-    return dict(ref=ref, lib='Device:D_TVS', val='PESD5V0S1BA', fp=D3, pins={'1': net, '2': 'GND'}, tipo='h')
+    return dict(ref=ref, lib='Device:D_TVS', val='SD05C', fp=D3, pins={'1': net, '2': 'GND'}, tipo='h')
 
 
 def SW(ref, val, net):
@@ -94,7 +94,7 @@ HOJAS = [
             {'6': 'CC2', '5': 'VREF_CC', '7': 'SRC_N'}, 95, 30, 2),
           U('U2', 'Comparator:LMV393', 'TLV7042DGKR', 'Package_SO:MSOP-8_3x3mm_P0.65mm',
             {'8': 'VBUS_F', '4': 'GND'}, 145, 30, 3),
-          U('U3', 'Reference_Voltage:LM4040DBZ-2.5', 'LM4040-2.5', 'Package_TO_SOT_SMD:SOT-23',
+          U('U3', 'Reference_Voltage:LM4040DBZ-2.5', 'LM4040D25FTA', 'Package_TO_SOT_SMD:SOT-23',
             {'1': 'VREF_2V5', '2': 'GND', '3': 'NC'}, 172, 30)],
          [R('R3', '100', 'VBUS', 'VBUS_F'), C('C1', '1u 16V', 'VBUS_F'), R('R4', '4.7k', 'VBUS_F', 'VREF_2V5'),
           R('R5', '28.0k 1%', 'VREF_2V5', 'VREF_CC'), R('R6', '10.0k 1%', 'VREF_CC', 'GND'),
@@ -112,7 +112,7 @@ HOJAS = [
              '14': 'TMR', '15': 'NC', '16': 'ISET'}, 42, 42)],
          [R('R10', '1.18k 1%', 'ILIM', 'GND'), R('R11', '1.10k 1%', 'ISET', 'GND'),
           R('R12', '56k 1%', 'TMR', 'GND'), C('C3', '4.7u 25V', 'VBUS', fp=C5),
-          C('C4', '10u 10V', 'VOUT', fp=C5), C('C5', '10u 10V', 'VBAT', fp=C5),
+          C('C4', '10u 25V', 'VOUT', fp=C5), C('C5', '10u 25V', 'VBAT', fp=C5),
           R('R13', '100k', '3V3_D', 'PGOOD_N'), R('R14', '100k', '3V3_D', 'CHG_N')], (86, 18)),
         ('Celda 18650, polaridad invertida y medición',
          'Q3 en el retorno de la celda. Con la celda invertida, Q4 mantiene Q3 cortado\n'
@@ -132,11 +132,15 @@ HOJAS = [
     ('encendido', 'Encendido, reguladores y reloj', [
         ('Encendido con enclavamiento',
          'S1 baja la compuerta de Q5 por D5; el firmware la sostiene con POWER_HOLD.\n'
+         'R21-C23 (4,7 s) sostienen el encendido ≥ 1,3 s durante un reinicio. JP1 cerrado: siempre encendido (banco).\n'
          'D6 aísla el ESP32 del nodo del pulsador, que puede estar a la tensión de la celda.',
          12, 14, 396, 88,
-         [], [Q('Q5', PFET, 'AO3401A', 'GATE_PWR', 'VOUT', 'VSYS'), Q('Q6', NFET, '2N7002', 'POWER_HOLD', 'GND', 'PWR_ON_N'),
+         [], [Q('Q5', PFET, 'AO3401A', 'GATE_PWR', 'VOUT', 'VSYS'), Q('Q6', NFET, '2N7002', 'HOLD_G', 'GND', 'PWR_ON_N'),
               R('R19', '100k', 'VOUT', 'GATE_PWR'), C('C7', '100n', 'VOUT', 'GATE_PWR'),
-              R('R20', '1k', 'GATE_PWR', 'PWR_ON_N'), R('R21', '100k', 'POWER_HOLD', 'GND'),
+              R('R20', '1k', 'GATE_PWR', 'PWR_ON_N'), R('R21', '1M', 'HOLD_G', 'GND'), R('R45', '1k', 'POWER_HOLD', 'HOLD_G'),
+              C('C23', '4.7u 25V', 'HOLD_G', fp=C5),
+              dict(ref='JP1', lib='Jumper:SolderJumper_2_Open', val='BANCO', fp='Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm',
+                   pins={'1': 'PWR_ON_N', '2': 'GND'}, tipo='h'),
               R('R22', '100k', '3V3_D', 'BTN_PWR_N'),
               dict(ref='D5', lib='Device:D_Schottky', val='BAT54H', fp='Diode_SMD:D_SOD-123F',
                    pins={'1': 'PULSADOR', '2': 'PWR_ON_N'}, tipo='h'),
@@ -146,11 +150,11 @@ HOJAS = [
         ('Regulador digital 3,3 V', 'Caída ≈ 0,2 V a 450 mA (escalada de 0,475 V máx. a 1 A).', 12, 106, 130, 100,
          [U('U5', 'Regulator_Linear:TLV75733PDBV', 'TLV75733PDBVR', 'Package_TO_SOT_SMD:SOT-23-5',
             {'1': 'VSYS', '3': 'VSYS', '5': '3V3_D', '2': 'GND', '4': 'NC'}, 60, 28)],
-         [C('C8', '10u 10V', 'VSYS', fp=C5), C('C9', '10u 10V', '3V3_D', fp=C5)], (20, 52)),
+         [C('C8', '10u 25V', 'VSYS', fp=C5), C('C9', '10u 25V', '3V3_D', fp=C5)], (20, 52)),
         ('Riel propio del micrófono', 'Filtro RC, LDO de bajo ruido y ferrita (D5.5).', 146, 106, 130, 100,
-         [U('U6', 'Regulator_Linear:LP5907MFX-3.3', 'LP5907MFX-3.3', 'Package_TO_SOT_SMD:SOT-23-5',
+         [U('U6', 'Regulator_Linear:LP5907MFX-3.3', 'LP5907MFX-3.3/NOPB', 'Package_TO_SOT_SMD:SOT-23-5',
             {'1': 'VMIC_IN', '3': 'VMIC_IN', '2': 'GND', '4': 'NC', '5': 'VMIC_LDO'}, 60, 28)],
-         [R('R23', '10', 'VSYS', 'VMIC_IN'), C('C10', '10u 10V', 'VMIC_IN', fp=C5), C('C11', '1u', 'VMIC_LDO'),
+         [R('R23', '10', 'VSYS', 'VMIC_IN'), C('C10', '10u 25V', 'VMIC_IN', fp=C5), C('C11', '1u', 'VMIC_LDO'),
           dict(ref='FB1', lib='Device:FerriteBead', val='600R@100MHz', fp=FB,
                pins={'1': 'VMIC_LDO', '2': '3V3_MIC'}, tipo='v'), C('C12', '100n', '3V3_MIC')], (2, 52)),
         ('Reloj de tiempo real', 'El firmware DEBE activar el respaldo por nivel (BSM = 11):\nviene desactivado de fábrica.',
@@ -177,7 +181,7 @@ HOJAS = [
              '33': 'SD_D0', '34': 'SD_DET', '35': 'LED_ROJO', '24': 'BTN_MENU', '25': 'LED_VERDE',
              '36': 'UART_RX', '37': 'UART_TX', '15': 'NC', '16': 'NC', '26': 'NC', '28': 'NC', '29': 'NC',
              '30': 'NC'}, 64, 50)],
-         [C('C15', '47u 6.3V', '3V3_D', fp=C6), C('C16', '10u 10V', '3V3_D', fp=C5), C('C17', '100n', '3V3_D'),
+         [C('C15', '47u 10V', '3V3_D', fp=C6), C('C16', '10u 25V', '3V3_D', fp=C5), C('C17', '100n', '3V3_D'),
           R('R27', '10k', '3V3_D', 'EN'), C('C18', '1u', 'EN'),
           R('R28', '10k', '3V3_D', 'BOOT_N'), SW('S2', 'SERVICIO', 'BOOT_N')], (2, 98)),
         ('Micrófono (vástago)', 'Conector al módulo ICS-43434; GND entre BCLK y SD.\nResistencias serie junto al ESP32.',
@@ -193,7 +197,7 @@ HOJAS = [
              '8': 'SD_D1', '9': 'GND', '10': 'SD_DET', '11': 'GND'}, 54, 32)],
          [R('R32', '33', 'SD_CLK_R', 'SD_CLK'), R('R33', '10k', '3V3_D', 'SD_CMD'), R('R34', '10k', '3V3_D', 'SD_D0'),
           R('R35', '10k', '3V3_D', 'SD_D1'), R('R36', '10k', '3V3_D', 'SD_D2'), R('R37', '10k', '3V3_D', 'SD_D3'),
-          R('R38', '100k', '3V3_D', 'SD_DET'), C('C19', '10u 10V', '3V3_D', fp=C5), C('C20', '100n', '3V3_D')],
+          R('R38', '100k', '3V3_D', 'SD_DET'), C('C19', '10u 25V', '3V3_D', fp=C5), C('C20', '100n', '3V3_D')],
          (2, 52)),
         ('Pantalla TFT 2,8" (módulo de 14 pines)',
          'Módulo MSP2807 soldado directo, con su puente J1 cerrado (VCC = 3,3 V).',
@@ -203,7 +207,7 @@ HOJAS = [
              '8': 'TFT_LED', **{str(i): 'NC' for i in range(9, 15)}}, 34, 38)],
          [R('R39', '33', 'TFT_SCLK_R', 'TFT_SCLK'), R('R40', '10k', '3V3_D', 'TFT_RST'), C('C21', '100n', 'TFT_RST'),
           Q('Q7', PFET, 'AO3401A', 'BL_G', '3V3_D', 'TFT_LED'), Q('Q8', NFET, '2N7002', 'TFT_BL', 'GND', 'BL_G'),
-          R('R41', '10k', '3V3_D', 'BL_G'), R('R42', '100k', 'TFT_BL', 'GND'), C('C22', '10u 10V', '3V3_D', fp=C5)],
+          R('R41', '10k', '3V3_D', 'BL_G'), R('R42', '100k', 'TFT_BL', 'GND'), C('C22', '10u 25V', '3V3_D', fp=C5)],
          (48, 14)),
         ('Pulsadores y LED bicolor', '', 280, 126, 128, 120,
          [U('D12', 'Device:LED_Dual_AKA', 'LED R/V cátodo común', 'LED_THT:LED_D5.0mm-3',
@@ -213,7 +217,7 @@ HOJAS = [
           R('R44', '330', 'LED_VERDE', 'LED_A_V')], (2, 10)),
         ('Puntos de prueba de señales', '', 12, 190, 130, 56, [],
          [TPT('TP6', 'I2S_BCLK'), TPT('TP7', 'I2S_WS'), TPT('TP8', 'I2S_SD'), TPT('TP9', 'UART_TX'),
-          TPT('TP10', 'UART_RX'), TPT('TP11', 'EN')], (2, 10)),
+          TPT('TP10', 'UART_RX'), TPT('TP11', 'EN'), C('C24', '100n', '3V3_D')], (2, 10)),
     ]),
 ]
 
@@ -317,7 +321,7 @@ class Hoja:
         pw = d['lib'].startswith('power:')
         s.o.append(
             f'(symbol (lib_id {q(d["lib"])}) (at {f(x)} {f(y)} {rot}) (unit {un}) (exclude_from_sim no) '
-            f'(in_bom {"no" if pw or d["ref"][0] in "H" or d["ref"].startswith("TP") else "yes"}) (on_board yes) (dnp no) (uuid "{uu}") '
+            f'(in_bom {"no" if pw or d["ref"][0] in "H" or d["ref"].startswith(("TP", "JP")) else "yes"}) (on_board yes) (dnp no) (uuid "{uu}") '
             f'(property "Reference" {q(d["ref"])} (at {f(rx)} {f(ry)} 0) (effects (font (size 1.27 1.27)) (justify left){oculto if pw else ""})) '
             f'(property "Value" {q(d["val"])} (at {f(vx)} {f(vy)} 0) (effects (font (size 1.1 1.1)) (justify left){oculto if pw or d["ref"].startswith("TP") else ""})) '
             f'(property "Footprint" {q(d["fp"])} (at {f(x)} {f(y)} 0) (effects (font (size 1.27 1.27)){oculto})) '

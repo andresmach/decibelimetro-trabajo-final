@@ -47,7 +47,7 @@ for k, it in enumerate(items):
         for m, radio in ((c, .1), (2 + c, .2), (4, .3)):
             lin.append(f'O {m} {r} ' + pol(it, capa, mm(sep + radio)))
         if es_via or (it.GetClass() == 'PAD' and it.GetDrillSize().x):   # otra vía nunca encima de un agujero
-            lin.append(f'O 4 {rid("_agujeros")} ' + pol(it, capa, mm(.3)))
+            lin.append(f'O 4 {rid("_agujeros")} ' + pol(it, capa, mm(.55)))   # 0,5 mm entre agujeros
     if it.GetClass() == 'PAD' and not it.GetDrillSize().x and it.IsOnLayer(pn.F_Cu):
         lin.append(f'O 4 {rid("_pads")} ' + pol(it, pn.F_Cu, mm(.33)))      # sin vías en los pads
 pr = rid('_borde')
@@ -123,7 +123,7 @@ for ix in range(0, 15):
             v = pn.VECTOR2I(mm(OX + x), mm(OY + y)); c = pn.SHAPE_CIRCLE(v, mm(.3))
             if any(it.GetEffectiveShape(k).Collide(c, mm(.3)) for it in todos for k in CAPAS
                    if abs(it.GetPosition().x - v.x) < mm(150) and it.IsOnLayer(k)) or \
-                    any(p.GetDrillSize().x and (p.GetPosition() - v).EuclideanNorm() < p.GetDrillSize().x / 2 + mm(.6) for p in pads):
+                    any(p.GetDrillSize().x and (p.GetPosition() - v).EuclideanNorm() < p.GetDrillSize().x / 2 + mm(.7) for p in pads):
                 continue
             if any(z.GetIsRuleArea() and z.Outline().Collide(v, mm(.35)) for f in b.GetFootprints() for z in f.Zones()):
                 continue

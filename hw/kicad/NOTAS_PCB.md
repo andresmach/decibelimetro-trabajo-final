@@ -36,6 +36,12 @@ trae vías de 0,2 mm. Celda, 1,2 mm; entrada USB, 0,6 mm; salida del cargador, 0
 4. **Pista del I2S:** ≈ 125 mm dentro de la placa, más el cable del vástago. Verificar la señal (PU-HW-07).
 5. **USB D+/D−:** 18 mm, trazados en paralelo sin cálculo de impedancia (USB de 12 Mbit/s).
 6. **Vías bajo el pad del cargador:** preguntar al fabricante si las tapa.
+8. **Revisión EGM aplicada (17/12/2026, `revision_egm/registro_placa_v0.1.md`):** retención del encendido en el reinicio
+   (R45, C23, R21 = 1 MΩ) y puente de banco JP1; LP5907 de TI; sin las 12 vías de 0,2 mm del pad del ESP32 (el
+   pad queda a masa por las vías de alrededor); ≥ 0,55 mm entre agujeros (ruteador y bajadas); C24 (100 nF
+   3V3–GND) junto al conector del micrófono por el retorno del I2S; BCLK y WS van ahora casi todo por arriba.
+   **Pendiente de la revisión:** medir el dorso del MSP2807 (zócalo SD, XPT2046 y 4 pines SD) contra U6, FB1,
+   C10–C12 y D8–D11 con 2,54 mm de separación; desoldar los 4 pines SD si vienen puestos.
 7. **LDO U5 en SOT-23-5 (17/12/2026):** la versión WSON (TLV75733PDRVR) tenía 2 unidades en JLCPCB. Con 254 mW en el
    peor caso la juntura llega a ≈ 99 °C (231 °C/W JEDEC, 40 °C en el gabinete). Medir en PU-HW-06.
 
@@ -44,6 +50,8 @@ trae vías de 0,2 mm. Celda, 1,2 mm; entrada USB, 0,6 mm; salida del cargador, 0
 `generar_pcb.py` ubica y `rutear.py` (con `rutear.cpp`) rutea. Ambos **sobrescriben** su salida: no usarlos después de
 editar a mano. La netlist sale de `kicad-cli sch export netlist`. `generar_esquematico.py` reinicia el `.kicad_pro`:
 después hay que correr `generar_pcb.py`, que repone las clases de pista.
+El paquete para JLCPCB (PDF, listas, gerbers, posiciones y zip) sale de `generar_fabricacion.py`, que toma los
+números LCSC de su tabla según el valor del esquemático y aborta si falta alguno.
 
 ## Prueba en dos capas (16/12/2026)
 

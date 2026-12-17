@@ -20,7 +20,7 @@ int main(int c,char**v){ifstream in(v[1]);ofstream out(v[2]);in>>W>>H>>NR;int A=
       celdas(p,[&](int i){C[g].push_back(l*A+i);});}}
   const int dx[8]={1,-1,0,0,1,1,-1,-1},dy[8]={0,0,1,-1,1,-1,1,-1};
   // radios (en celdas) entre ejes: [objeto: fina, media, vía][mapa: fina, media, vía]
-  const double R[3][3]={{3.5,4.5,5.5},{4.5,5.5,6.5},{5.5,6.5,7.5}};
+  const double R[3][3]={{3.5,4.5,5.5},{4.5,5.5,6.5},{5.5,6.5,8.5}};  // vía-vía 0,85 mm: 0,55 mm entre agujeros de 0,3
   vector<int> orden;for(int n=1;n<=NR;n++)if(N[n].comp.size()>1)orden.push_back(n);
   auto marca=[&](int n,int s){ // suma o resta la ocupación de la red n, sin contar dos veces una celda
     vector<unordered_set<int>> z(5);int cl=N[n].clase;

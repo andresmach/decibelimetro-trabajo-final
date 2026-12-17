@@ -5,7 +5,22 @@
 Material entregado: `revision_egm/placa_v0.1/`. Ningún revisor encontró pines cruzados ni errores de conexión.
 DRC y ERC sin errores; BOM y posiciones coinciden 1:1 (99 piezas).
 
-Estado: **propuesto, pendiente de aprobación del autor.** Nada de esto está aplicado todavía.
+Estado (17/12/2026): el autor aprobó los puntos 1 a 9 y **están aplicados** en el esquemático, la placa y el paquete
+de fabricación (ERC 0; DRC 0 errores en KiCad 8 y 10; ≥ 0,55 mm entre agujeros). Quedan abiertos: **3** (confirmar el
+stock del RTC al cotizar) y **4** (medir la pantalla en la mano). Los puntos 10 a 19 van al Cap. 5 v0.3. El
+micrófono (19) queda para más adelante: el autor posterga la compra del módulo Adafruit.
+
+| # | Cómo se aplicó |
+|---|---|
+| 1 | R45 = 1 kΩ (IO2 → compuerta de Q6), C23 = 4,7 µF y R21 = 1 MΩ: retención de 1,3–5,6 s; JP1 (abierto) fuerza el encendido |
+| 2 | U6 = LP5907MFX-3.3/NOPB de TI (C80670) |
+| 3 | Aviso en la guía de pedido (paso 10) |
+| 4 | Pendiente en NOTAS_PCB.md (punto 8) y en la guía |
+| 5 | Relleno y tapado de vías obligatorio en la guía |
+| 6 | La huella del ESP32 se carga sin las 12 vías de 0,2 mm del pad 41 |
+| 7 | Ruteador (vía-vía 0,85 mm entre centros), bajadas y vías de costura con ≥ 0,5 mm entre agujeros |
+| 8 | C24 = 100 nF 3V3–GND junto al conector del micrófono; BCLK y WS quedaron casi todo arriba |
+| 9 | Valores del esquemático = lo que se monta; la lista de JLCPCB sale del esquemático (`generar_fabricacion.py`) |
 
 ## Antes de pagar (propuesto aceptar)
 

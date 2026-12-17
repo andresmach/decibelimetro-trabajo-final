@@ -20,6 +20,12 @@ Con ILIM = 1,36 A la carga a 0,8 A se mantiene mientras el sistema consuma menos
 
 ## Por confirmar antes del PCB
 
+- Encendido (EGM 17/12/2026): en un reinicio del ESP32 (pánico, perro guardián, OTA, esptool) IO2 queda en alta
+  impedancia. C23 (4,7 µF) con R21 (1 MΩ) mantiene la compuerta de Q6 sobre su umbral (1–2,5 V) entre 1,3 y 5,6 s;
+  el ESP32 vuelve a levantar POWER_HOLD en ≈ 0,3–0,5 s. R45 (1 kΩ) limita la corriente del GPIO al cargar C23 y lo
+  descarga en ≈ 5 ms para apagar. Verificar en el banco que IO2 no tenga pull-down interno durante el reinicio y
+  probar además `gpio_hold_en(GPIO2)`. JP1 (abierto) fuerza el encendido para grabar el módulo virgen.
+- U6 es el LP5907 de TI (C80670): el TPLP5907 de LCSC tiene 51 µVrms contra 6,5 µVrms.
 - Módulo TFT: elegido el MSP2807, soldado directo (ver `NOTAS_PCB.md`).
 - Módulo ICS-43434 elegido y conector desmontable del vástago (J4 es el conector interno).
 - Temperatura máxima de carga de la celda comprada (muchas admiten 45 °C y el corte típico es ≈ 47 °C).
