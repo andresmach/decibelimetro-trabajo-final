@@ -17,6 +17,7 @@ revisores independientes sin contexto previo); los registros de cada revisión e
 | `dsp/` | Diseño y verificación del banco de filtros (GNU Octave + paquete signal), coeficientes `octave_coeffs.h` |
 | `rtos/` | Análisis temporal y simulaciones del firmware (Python) |
 | `hw/` | Potencia, autonomía, carga, rizado, térmica y masa (Python) |
+| `hw/kicad/` | Esquemático y PCB de la placa principal (KiCad 8), con sus notas |
 | `comunicaciones/` | Sesgo del promedio en dB, ocupación del canal, enlace, latencia, memoria, seguridad y OTA (Python) |
 | `figuras/` | Figuras (SVG fuente y PNG) |
 | `scripts/` | Generadores de los documentos `.docx` y de los diagramas |
@@ -60,7 +61,7 @@ Los documentos se editan en los scripts, no en los `.docx`.
 | Cap. 2 — Ingeniería de Software | 0.2.1 (reemplaza al anexo de IS v0.5, retirado) |
 | Cap. 3 — DSP | 0.2 |
 | Cap. 4 — Tiempo real | 0.2.3 |
-| Cap. 5 — Hardware | 0.2.1 |
+| Cap. 5 — Hardware | 0.2.2 |
 | Cap. 6 — Comunicaciones | 0.2.2 |
 
 ## Aviso

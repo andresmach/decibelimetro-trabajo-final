@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capítulo 5 — Diseño de hardware: alimentación, micrófono, PCB y gabinete (v0.2).
+"""Capítulo 5 — Diseño de hardware: alimentación, micrófono, PCB y gabinete (v0.2.2).
 
 Uso (desde anteproyecto/):
   python3 -I scripts/generar_cap5_hw.py "../ModeloAnteproyecto(1).docx" figuras capitulos/Cap5_Hardware.docx
@@ -15,7 +15,7 @@ from cap_common import H1, PB, CAP, EQ, KT, Figuras, ensamblar  # noqa: E402
 
 TPL, FIG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 FIGURA = Figuras(FIG, 'C5')
-VERSION = '0.2.1 (revisada con el método Elephant–Goldfish; alineada con el Capítulo 6)'
+VERSION = '0.2.2 (revisada con el método Elephant–Goldfish; ajustada con el esquemático v0.1)'
 
 body = []
 add = body.extend
@@ -30,7 +30,7 @@ add([P('', after=600),
        'audiométricas según ISO 8253-1', size=24, align='center', after=1200),
      P('**Autor:** Andrés Machtey', size=24, align='left', after=100),
      P('**Director:** Esp. Víctor Valotto (FIUNER)', size=24, align='left', after=100),
-     P(f'**Versión:** {VERSION} · Noviembre de 2026', size=24, align='left', after=100),
+     P(f'**Versión:** {VERSION} · Diciembre de 2026', size=24, align='left', after=100),
      P('**Material reproducible:** hw/analisis_potencia.py, hw/graficos_hw.gp, hw/resultados/ y '
        'scripts/diagrama_hw.py', size=20, align='left', after=100),
      PB()])
@@ -160,7 +160,7 @@ add([H1('5.4 Alimentación, autonomía y carga'),
          ['LED bicolor (promedio)', '2', '1', '5'],
          ['Micrófono ICS-43434', '0,49', '0', '0,49'],
          ['Transmisión Wi-Fi a 4 paneles (Capítulo 6)', '7', '1', '7'],
-         ['Reposo de reguladores, comparador, divisor y RTC', '0,2', '0,2', '0,2'],
+         ['Reposo de reguladores, divisor y RTC', '0,2', '0,2', '0,2'],
          ['##Total', '##181', '##146', '##231']],
         [4300, 1500, 1500, 1537], size=17, center_cols=(1, 2, 3)),
      CAP('Tabla 5.4. Presupuesto de consumo supuesto. En modo punto de acceso la radio no entra en suspensión, por '
@@ -205,9 +205,11 @@ add([H1('5.4 Alimentación, autonomía y carga'),
      H2('Carga por USB-C'),
      P('En el BQ24074 la corriente de **carga** la fija una resistencia en ISET, mientras que EN1/EN2 e ILIM limitan '
        'la corriente de **entrada**, que se reparte entre el sistema y la batería [5]. Se eligen ISET = 0,8 A (para '
-       'limitar la disipación) e ILIM = 1,5 A. Con resistencias en EN1/EN2 referidas a la entrada, el modo por '
-       'defecto es USB500. Un comparador de nanopotencia alimentado desde OUT compara la línea CC activa con '
-       '0,66 V, el umbral por encima del cual la fuente anuncia al menos 1,5 A [7], y conmuta a modo ILIM. Así, '
+       'limitar la disipación) e ILIM = 1,36 A típico: con la tolerancia del integrado el máximo es de 1,46 A, '
+       'por debajo de los 1,5 A que ofrece la fuente. Con resistencias en EN1/EN2 referidas a la entrada, el modo por '
+       'defecto es USB500. Un comparador doble compara CC1 y CC2 (la línea activa depende de la orientación del '
+       'cable) con 0,66 V, obtenidos de una referencia de 2,5 V. Se alimenta desde VBUS, así que no consume de la '
+       'celda. Ese es el umbral por encima del cual la fuente anuncia al menos 1,5 A [7], y conmuta a modo ILIM. Así, '
        '**la selección no depende del ESP32 y funciona con el equipo apagado**, que es el caso típico de carga; el '
        'firmware solo lee la salida del comparador.'),
      KT(['Fuente', 'Equipo', 'Corriente de carga', 'Tiempo estimado'],
@@ -216,9 +218,10 @@ add([H1('5.4 Alimentación, autonomía y carga'),
          ['Corriente por defecto', 'Encendido (181 mA)', '319 mA', '8,1 h']],
         [3800, 1800, 1600, 1637], size=17, center_cols=(2, 3)),
      CAP('Tabla 5.6. Tiempo de carga de la celda de 3000 mAh (aproximación t ≈ 0,8 · C / I + 0,6 h).'),
-     P('**Decisión D5.3:** cargador BQ24074 con ISET = 0,8 A, ILIM = 1,5 A, selección de modo por comparador de CC '
-       'y termistor NTC de 10 kΩ acoplado a la celda en la entrada TS, para que no cargue fuera de su ventana de '
-       'temperatura (las 18650 protegidas no traen termistor). RD-08 (≤ 4 h) se cumple con una fuente que anuncie '
+     P('**Decisión D5.3:** cargador BQ24074 con ISET = 0,8 A, ILIM = 1,36 A, selección de modo por comparador de CC '
+       'y termistor NTC de 10 kΩ (B = 3950; corte a ≈ 47 °C) acoplado a la celda en la entrada TS, para que no cargue fuera de su ventana de '
+       'temperatura (las 18650 protegidas no traen termistor). El temporizador de seguridad se fija en 7,5 h, porque '
+       'el valor por defecto (5 h) puede cortar la carga de 5,4 h. RD-08 (≤ 4 h) se cumple con una fuente que anuncie '
        '≥ 1,5 A; con una fuente por defecto, el equipo informa el tiempo estimado. Un puerto USB 2.0 solo garantiza '
        '100 mA sin enumeración; tomar 500 mA en modo por defecto es práctica habitual de los cargadores, pero queda '
        'declarado como limitación.'),
@@ -236,14 +239,17 @@ add([H1('5.4 Alimentación, autonomía y carga'),
        'celda también mientras carga. Con el ESP32 apagado, la corriente hacia su pin queda limitada a ≈ 2 µA. Las '
        'salidas /CHG y /PGOOD son de drenador abierto con pull-up a 3V3_D, así que tampoco realimentan el ESP32 '
        'cuando está apagado.'),
-     P('**Reloj de tiempo real.** El RTC se alimenta desde 3V3_D y conmuta solo a su entrada de respaldo, '
-       'conectada a BAT, cuando el equipo se apaga; en respaldo deshabilita su interfaz I2C, de modo que los '
+     P('**Reloj de tiempo real.** El RTC se alimenta desde 3V3_D y conmuta a su entrada de respaldo, '
+       'conectada a BAT, cuando el equipo se apaga. Esa conmutación viene desactivada de fábrica y la habilita el '
+       'firmware (conmutación por nivel, BSM = 11). En respaldo deshabilita su interfaz I2C, de modo que los '
        'pull-ups, alimentados desde 3V3_D, no realimentan el ESP32. Al cambiar la celda la hora se pierde y el '
        'firmware la recupera desde el navegador (Capítulo 6). Su dueño en el firmware es T_MON (Capítulo 4).'),
-     P('**Protección de polaridad.** Como la celda la cambia el usuario, un P-MOSFET en serie con la celda impide '
-       'que una inserción invertida dañe el cargador y el resto del circuito. Al estar polarizado en conducción con '
-       'la celda bien colocada, permite tanto la carga como la descarga; su resistencia (25 mΩ) ya está incluida en '
-       'la resistencia serie.')])
+     P('**Protección de polaridad.** Como la celda la cambia el usuario, el equipo debe tolerar una '
+       'inserción invertida. Un P-MOSFET en serie no alcanza: con el USB conectado, la tensión del cargador lo '
+       'encendería y lo uniría a la celda invertida. Se usan dos N-MOSFET en el retorno: uno conduce la corriente de '
+       'carga y descarga, y el otro lo mantiene apagado si detecta la celda al revés. Su resistencia es del orden '
+       'de los 25 mΩ ya incluidos en la resistencia serie. El circuito se ensaya con una fuente limitada (PU-HW-08) '
+       'antes de usar una celda real.')])
 
 # ───────────── 5.5 ─────────────
 add([H1('5.5 Cadena del micrófono'),
@@ -368,7 +374,7 @@ add([H1('5.8 Análisis de modos de falla'),
      P('La Tabla 5.9 resume un FMEA cualitativo de los modos de falla más probables del hardware, con severidad (S) '
        'y ocurrencia (O) en escala Alta / Media / Baja, la medida que los mitiga y la prueba que la verifica.'),
      KT(['Modo de falla', 'Efecto', 'S', 'O', 'Mitigación', 'Verificación'],
-        [['Celda invertida en el portapila', 'Daño del cargador y del sistema', 'A', 'M', 'P-MOSFET de polaridad; '
+        [['Celda invertida en el portapila', 'Daño del cargador y del sistema', 'A', 'M', 'Dos N-MOSFET en el retorno; '
           'marcado en el portapila', 'PU-HW-08'],
          ['Descarga profunda de la celda', 'Celda degradada o inservible', 'A', 'M', 'Corte del firmware a 3,50 V y '
           'apagado por enclavamiento; protección de la celda', 'PU-HW-03, PU-HW-04'],
@@ -451,7 +457,7 @@ add([H1('5.11 Conclusiones y decisiones'),
           'carga utilizable; buck-boost solo +8 %', 'PU-HW-02, PU-HW-04'],
          ['D5.2', 'Celda 18650 de 3000 mAh protegida, en portapila', '8,7 h en el peor caso al fin de vida; '
           'reemplazable', 'EN-07'],
-         ['D5.3', 'BQ24074: ISET 0,8 A, ILIM 1,5 A, modo por comparador de CC, NTC en TS', 'Carga en 3,6 h sin depender '
+         ['D5.3', 'BQ24074: ISET 0,8 A, ILIM 1,36 A, modo por comparador de CC, NTC en TS', 'Carga en 3,6 h sin depender '
           'del ESP32; ventana de temperatura', 'PU-HW-05, PU-HW-06'],
          ['D5.4', 'Conmutador con enclavamiento (POWER_HOLD); protección de polaridad; divisor sobre BAT',
           'Apagado comandable (12,65 µA); celda reemplazable segura', 'PU-HW-03, PU-HW-08'],
@@ -468,10 +474,9 @@ add([H1('5.11 Conclusiones y decisiones'),
      H2('Pendientes'),
      B('Medir los consumos reales del ESP32-S3 en modo punto de acceso (PU-HW-02): son el principal riesgo para el '
        'margen de RD-08.'),
-     B('Confirmar en las hojas de datos la condición de la PSR del ICS-43434, la caída del LDO elegido y las '
-       'resistencias de EN1/EN2, ISET, ILIM y TS del BQ24074; elegir el comparador.'),
-     B('Capturar el esquemático y diseñar el PCB en KiCad (E4); decidir entre la placa satélite propia y un módulo '
-       'comercial con el ICS-43434.'),
+     B('Confirmar en las hojas de datos la condición de la PSR del ICS-43434.'),
+     B('Revisar el esquemático y el PCB en KiCad (E4, borradores en hw/kicad/) y documentarlos en este capítulo. El '
+       'primer prototipo usa un módulo comercial con el ICS-43434.'),
      H2('Historial de revisión'),
      KT(['Versión', 'Cambios'],
         [['0.1', 'Borrador inicial.'],
@@ -486,7 +491,10 @@ add([H1('5.11 Conclusiones y decisiones'),
           'revision_egm/registro_cap5_v0.2.md.'],
          ['0.2.1', 'Alineación con el Capítulo 6: RTC I2C con respaldo desde la celda (Figura 5.1, Tablas 5.3 y '
           '5.10); GPIO13 y GPIO21 como I2C, pantalla reiniciada por comando y MENÚ como pin de recuperación de '
-          'fábrica; ≈ 7 mA de transmisión en el presupuesto: peor caso de 8,7 h; consumo apagado ≈ 12,65 µA.']],
+          'fábrica; ≈ 7 mA de transmisión en el presupuesto: peor caso de 8,7 h; consumo apagado ≈ 12,65 µA.'],
+         ['0.2.2', 'Ajustes al capturar el esquemático: polaridad con dos N-MOSFET en el retorno; comparador de CC doble '
+          'alimentado desde VBUS; ILIM de 1,36 A; temporizador de carga de 7,5 h; NTC con B = 3950; respaldo del RTC '
+          'habilitado por firmware. Figura 5.2 actualizada.']],
         [1100, 7737], size=17),
      H1('Referencias del capítulo'),
      *[P(r, size=20, align='left') for r in [

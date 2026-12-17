@@ -80,7 +80,7 @@ HOJAS = [
              'B4': 'VBUS', 'B9': 'VBUS', 'A5': 'CC1', 'B5': 'CC2', 'A6': 'USB_CON_P', 'B6': 'USB_CON_P',
              'A7': 'USB_CON_N', 'B7': 'USB_CON_N', 'A8': 'NC', 'B8': 'NC'}, 22, 38),
           U('U1', 'Power_Protection:USBLC6-2SC6', 'USBLC6-2SC6', 'Package_TO_SOT_SMD:SOT-23-6',
-            {'1': 'USB_CON_P', '6': 'USB_DP', '3': 'USB_CON_N', '4': 'USB_DN', '2': 'GND', '5': 'VBUS'}, 110, 30)],
+            {'1': 'USB_CON_N', '6': 'USB_DN', '3': 'USB_CON_P', '4': 'USB_DP', '2': 'GND', '5': 'VBUS'}, 110, 30)],
          [R('R1', '5.1k 1%', 'CC1', 'GND'), R('R2', '5.1k 1%', 'CC2', 'GND'), TVS('D2', 'CC1'), TVS('D3', 'CC2'),
           dict(ref='D1', lib='Device:D_Zener', val='SMF5.0A', fp='Diode_SMD:D_SMF',
                pins={'1': 'VBUS', '2': 'GND'}, tipo='h')], (72, 50)),

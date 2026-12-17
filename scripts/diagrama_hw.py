@@ -47,17 +47,17 @@ def arrow(pts, c='#333', sw=2.4, dash=False, label=None, lpos=None):
 head(1400, 860)
 text(700, 36, 'Árbol de alimentación y señales de gestión de energía (v0.2)', 23, weight='bold')
 box(30, 110, 180, 120, ['USB-C', 'CC1/CC2: 5,1 kΩ', 'TVS en VBUS, D±, CC'], '#f2f2f2', '#666')
-box(280, 100, 240, 150, ['Cargador BQ24074', 'camino de potencia', 'ISET = 0,8 A · ILIM = 1,5 A', 'OUT = 4,4 V con USB',
+box(280, 100, 240, 150, ['Cargador BQ24074', 'camino de potencia', 'ISET = 0,8 A · ILIM = 1,36 A', 'OUT = 4,4 V con USB',
                          'TS ← NTC 10 kΩ'], '#f3e8f7', '#6a1b9a')
 arrow([(210, 170), (278, 170)], '#6a1b9a', label='VBUS', lpos=(244, 160))
 box(280, 360, 240, 120, ['Celda 18650 3000 mAh', 'protegida, en portapila', 'NTC acoplada a la celda'], '#f3e8f7', '#6a1b9a')
-box(290, 290, 220, 46, ['P-MOSFET: polaridad'], '#fff', '#d62728', size=15)
+box(290, 290, 220, 46, ['2 N-MOSFET: polaridad'], '#fff', '#d62728', size=15)
 arrow([(390, 288), (390, 252)], '#6a1b9a')
 arrow([(410, 252), (410, 288)], '#6a1b9a')
 a('<line x1="400" y1="336" x2="400" y2="358" stroke="#6a1b9a" stroke-width="2.4"/>')
 text(470, 275, 'BAT', 14, color='#6a1b9a', weight='bold')
 # comparador CC
-box(30, 300, 210, 110, ['Comparador de CC', 'nanopotencia, desde OUT', 'CC > 0,66 V → fuente ≥ 1,5 A'], '#fff', '#555', size=15)
+box(30, 300, 210, 110, ['Comparador de CC', 'doble, desde VBUS', 'CC > 0,66 V → fuente ≥ 1,5 A'], '#fff', '#555', size=15)
 a('<polyline points="120,230 120,298" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6,4"/>')
 arrow([(240, 330), (262, 330), (262, 210), (278, 210)], '#555', dash=True)
 text(30, 440, 'EN1/EN2 por resistencias: USB500 por defecto;', 13, 'start', '#555')

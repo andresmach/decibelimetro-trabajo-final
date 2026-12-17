@@ -1,10 +1,10 @@
-# Esquemático de la placa principal, borrador 0.1 (16/12/2026)
+# Esquemático de la placa principal, borrador 0.1 (16/12/2026). Canales del protector USB intercambiados para el ruteo
 
 Archivos: `placa_principal/decibelimetro.kicad_pro` (KiCad 8 o posterior), `esquematico_v0.1.pdf` y
 `lista_materiales_v0.1.csv`. ERC sin errores ni advertencias. Los pines coinciden con las huellas asignadas.
 `generar_esquematico.py` **sobrescribe** los `.kicad_sch`: no volver a correrlo después de editar a mano.
 
-## Cambios respecto del Capítulo 5 v0.2.1 (a aprobar y propagar)
+## Cambios respecto del Capítulo 5 v0.2.1 (aprobados el 16/12/2026 y propagados al Cap. 5 v0.2.2)
 
 | Tema | Capítulo 5 | Esquemático | Motivo |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Con ILIM = 1,36 A la carga a 0,8 A se mantiene mientras el sistema consuma menos
 
 ## Por confirmar antes del PCB
 
-- Módulo TFT: orden de los 14 pines, tensión de VCC, corriente de retroiluminación y perforaciones.
+- Módulo TFT (ver también `NOTAS_PCB.md`): orden de los 14 pines, tensión de VCC, corriente de retroiluminación y perforaciones.
 - Módulo ICS-43434 elegido y conector desmontable del vástago (J4 es el conector interno).
 - Temperatura máxima de carga de la celda comprada (muchas admiten 45 °C y el corte típico es ≈ 47 °C).
 - Altura de los pulsadores según la carcasa; S2 (servicio) puede ser más bajo.
