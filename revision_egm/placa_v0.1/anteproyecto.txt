@@ -1,0 +1,742 @@
+                  Universidad Nacional de Entre Ríos
+                         Facultad de Ingeniería
+                Especialización en Sistemas Embebidos
+
+
+                    Anteproyecto
+ Analizador autónomo de ruido ambiente por bandas de octava
+ para la verificación de cabinas audiométricas según ISO 8253-1
+
+
+
+
+Autor: Andrés Machtey
+
+
+Director: Esp. Víctor Valotto (Profesor Titular, FIUNER)
+
+
+
+        Noviembre de 2026, Oro Verde, Paraná, Entre Ríos.
+Resumen
+La validez de una audiometría tonal depende de que el ruido ambiente dentro de la cabina
+no enmascare los tonos de prueba de menor intensidad. La norma ISO 8253-1 fija, para
+cada banda de octava, el nivel máximo de presión sonora admisible; sin embargo, en la
+mayoría de los servicios de fonoaudiología esta condición no se verifica de forma
+rutinaria, porque un sonómetro con filtros de octava tiene un costo elevado y su uso exige
+formación técnica.
+Este proyecto propone diseñar, implementar y validar un instrumento embebido
+autónomo y portátil, basado en un microcontrolador ESP32-S3 con FreeRTOS y un
+micrófono MEMS digital (I2S), que mida el nivel continuo equivalente (Leq) en las siete
+bandas de octava audiométricas (125 Hz a 8 kHz), compare cada banda con los límites de
+la norma y emita un veredicto APTA / NO APTA en el lugar. El equipo funcionará a
+batería, con pantalla y botones propios, registrará cada sesión en una tarjeta microSD y
+publicará los datos por Wi-Fi a un panel web desde el que se obtiene el historial y el
+informe imprimible.
+
+Objetivo General
+Diseñar, implementar y validar un instrumento embebido autónomo y portátil que mida el
+nivel de presión sonora continuo equivalente por bandas de octava (125 Hz – 8 kHz) y
+verifique en el lugar el cumplimiento de los niveles máximos de ruido ambiente
+establecidos por la norma ISO 8253-1 para cabinas audiométricas, registrando y
+documentando cada medición.
+
+Objetivos particulares
+ • Relevar las necesidades de los usuarios y especificar los requisitos del sistema,
+   modelándolos mediante casos de uso e historias de usuario con trazabilidad hacia los
+   ensayos.
+ • Diseñar un banco de filtros de octava IIR conforme a la norma IEC 61260-1 (clase 2
+   como mínimo, con objetivo de diseño clase 1), validado por simulación numérica
+   antes de su implementación en el microcontrolador.
+ • Reestructurar el firmware sobre FreeRTOS en una arquitectura por capas: captura
+   I2S/DMA sin pérdida (API i2s_std), procesamiento DSP en tiempo real, cálculo de
+   Leq y máquina de estados de la aplicación.
+ • Diseñar el hardware del instrumento: alimentación por batería con regulación de bajo
+   ruido, interfaz local (pantalla, botones e indicadores), almacenamiento en microSD,
+   circuito impreso y gabinete.
+ • Implementar un servidor web embebido con comunicación WebSocket por Wi-Fi e
+   integrarlo con el software de gestión existente (historial e informe PDF).
+ • Implementar un procedimiento de calibración con calibrador acústico (94 dB SPL a 1
+   kHz) con persistencia del factor de calibración y control de su vigencia.
+ • Caracterizar el instrumento: respuesta de los filtros, ruido propio, linealidad, exactitud,
+   desempeño de tiempo real y autonomía, comparándolo con un sonómetro de
+   referencia.
+ • Documentar el desarrollo y elaborar los manuales de usuario y técnico.
+Alcances y limitaciones
+Alcances
+ • Prototipo funcional (TRL 5–6) de un instrumento portátil autónomo, validado en
+   laboratorio y en al menos una cabina audiométrica en condiciones reales de uso.
+ • Medición simultánea de las 7 bandas de octava audiométricas (125 Hz a 8 kHz) con
+   tiempo de integración configurable y veredicto según la tabla de límites de ISO 8253-
+   1.
+ • Firmware completo (captura, DSP, aplicación, interfaz local, servidor web,
+   almacenamiento, calibración y actualización OTA) y diseño de hardware propio
+   (esquemático, PCB y gabinete).
+ • Adaptación del software de gestión existente (servidor Python, panel web e informe
+   PDF) a la nueva conexión inalámbrica, con sincronización de sesiones y verificación
+   de informes por un auditor.
+
+Limitaciones
+ • El instrumento no será homologado ni certificado metrológicamente (por ejemplo,
+   ante el INTI). La conformidad con IEC 61260-1 / IEC 61672-1 clase 2 es un objetivo
+   de diseño verificado con ensayos propios, no una certificación.
+ • El ruido propio del micrófono limita el nivel mínimo medible. Con el ICS-43434
+   elegido, el margen estimado frente al límite más exigente de la norma (500 Hz) es de
+   7,5 dB (el INMP441 del prototipo daba 3,5 dB). La estimación supone ruido blanco y
+   el componente 1/f puede reducir el margen en las bandas graves; se confirmará con
+   el ensayo EN-02 y, si no alcanza, se evaluará una cápsula analógica de bajo ruido
+   con conversor I2S.
+ • El alcance se limita a la verificación de cabinas para conducción aérea con
+   auriculares. Los límites para conducción ósea y campo libre son inferiores al piso de
+   ruido de los micrófonos MEMS.
+ • La exactitud absoluta depende de contar con un calibrador acústico y un sonómetro
+   de referencia. Su acceso deberá gestionarse a través de la Facultad o de un
+   laboratorio externo.
+ • Quedan fuera del alcance: el análisis en tercios de octava, el monitoreo continuo de
+   24 h, la integración con sistemas de información hospitalarios y la fabricación en
+   serie.
+ • El sistema no almacena datos de pacientes: solo registra datos de la cabina, del
+   equipo y del operador.
+Métodos y Técnicas
+Gestión e ingeniería de requisitos
+Se adoptará un ciclo de vida iterativo e incremental (Scrum adaptado a un desarrollador,
+con sprints de dos semanas agrupados en seis incrementos). El modelo en V se usará
+como mapa de los niveles de prueba: cada requisito tendrá un ensayo asociado. Los
+requisitos funcionales se modelarán como casos de uso y los de calidad como requisitos
+cuantificados; el modelo UML (casos de uso, secuencia, dominio, componentes,
+despliegue y estados) se mantendrá en Enterprise Architect y se complementará con
+historias de usuario con criterios de aceptación. Una matriz de trazabilidad, verificada
+automáticamente, vinculará requisitos, casos de uso, historias y ensayos (ver Capítulo 2).
+
+Procesamiento digital de señales
+ • Diseño de filtros pasabanda Butterworth de 8.º orden por banda (prototipo de orden 4,
+   implementado como 4 secciones biquad en cascada), calculados con GNU Octave
+   (paquete signal) y verificados automáticamente contra las máscaras de atenuación de
+   IEC 61260-1. El orden 6 no cumple la máscara (ver Capítulo 3).
+ • Esquema multitasa a 48 kHz: las bandas graves se procesan tras diezmado
+   sucesivo por 2, con un filtro antialias elíptico entre etapas. Reduce el costo
+   computacional a la mitad y mantiene todas las bandas con el mismo
+   condicionamiento numérico.
+ • Los coeficientes se exportan automáticamente a un archivo de cabecera C
+   (octave_coeffs.h): el firmware no contiene coeficientes escritos a mano.
+ • Implementación en punto flotante de 32 bits (forma directa II transpuesta) con la
+   biblioteca ESP-DSP optimizada para el núcleo Xtensa LX7, e integración del
+   cuadrado de la señal para obtener el Leq por banda.
+ • Validación cruzada: los mismos vectores de prueba (tonos, barridos y ruido rosa) se
+   procesan en GNU Octave y en el firmware, comparando los resultados banda por
+   banda.
+
+Firmware embebido
+ • ESP-IDF v5.x sobre FreeRTOS con afinidad explícita de todas las tareas: captura y
+   DSP en una única tarea del núcleo 1 que lee el anillo DMA del driver i2s_std;
+   aplicación, interfaz, almacenamiento y Wi-Fi en el núcleo 0. Cada recurso tiene un
+   solo dueño y las tareas se comunican con colas de mensajes por valor, sin búferes
+   compartidos ni mutex en el camino de tiempo real (ver Capítulo 4).
+ • Análisis de tiempo de respuesta con prioridades fijas y dimensionamiento del anillo
+   DMA para absorber detenciones; ninguna escritura en flash durante la medición.
+ • Arquitectura en capas (HAL / controladores, servicios DSP, lógica de aplicación,
+   comunicaciones) y máquina de estados explícita de la aplicación.
+ • Medición de tiempos de ejecución con el contador de ciclos de la CPU, de uso de
+   CPU y de margen de pila; contador de desbordes del anillo DMA; perro guardián de
+   tareas y volcado de memoria ante fallas.
+ • Servidor HTTP y WebSocket embebido, sistema de archivos FAT en microSD, NVS
+   para calibración y configuración, y actualización OTA firmada con particiones factory,
+   ota_0 y ota_1 y reversión automática; protocolo JSON versionado sobre WebSocket,
+   punto de acceso WPA2/WPA3 y reloj de tiempo real con sincronización de la hora
+   desde el navegador (ver Capítulo 6).
+ • Pruebas unitarias de los módulos DSP en el host (framework Unity) y en el
+   microcontrolador, con vectores de referencia generados en Octave, y pruebas de
+   integración en la placa mediante un modo de prueba que inyecta señales sintéticas.
+
+Hardware
+ • Captura del esquemático y diseño del PCB de 4 capas en KiCad; alimentación con
+   una celda 18650, cargador USB-C con camino de potencia, LDO de 3,3 V y LDO de
+   ultra bajo ruido dedicado al micrófono; encendido por pulsador con apagado
+   comandable por el firmware, protección de polaridad y termistor en la celda;
+   presupuesto de potencia, análisis térmico y análisis de modos de falla (ver Capítulo
+   5).
+ • Gabinete diseñado en CAD e impreso en 3D, con el micrófono separado del cuerpo
+   para reducir reflexiones.
+
+Verificación y gestión de configuración
+ • Ensayos eléctricos y acústicos con calibrador, generador de señales y sonómetro de
+   referencia, más un ensayo de campo en una cabina audiométrica real.
+ • Control de versiones con Git/GitHub, versionado semántico, compilación reproducible
+   e integración continua (GitHub Actions), líneas base por entregable y control de
+   cambios metrológicos (ver Capítulo 2).
+Material y Equipo
+    Categoría                                  Ítem                                  Disponibilidad
+                 Placa ESP32-S3-DevKitC-1 (N16R8) para el firmware y
+Desarrollo       ESP32 DevKit v1 del prototipo previo; módulo ESP32-S3-          Propio / a adquirir
+                 WROOM-1 N16R8 para el PCB propio
+                 Micrófono MEMS I2S ICS-43434 para el instrumento
+Sensores         (encapsulado LGA: placa adaptadora o montaje por refusión);     Propio / a adquirir
+                 INMP441 del prototipo como referencia comparativa
+                 Pantalla TFT de 2,8 in (SPI), pulsadores, LED bicolor, zócalo
+Interfaz         microSD en la placa; RTC con cristal y respaldo desde la        A adquirir
+                 celda
+                 Celda 18650 de 3000 mAh protegida con portapila; cargador
+                 BQ24074; LDO de 3,3 V; LDO LP5907 para el micrófono;
+Energía                                                                          A adquirir
+                 comparador de CC, MOSFET y termistor NTC; fuente USB-C
+                 de ≥ 1,5 A para los ensayos
+                 PCB de 4 capas (5 unidades), plantilla de pasta y estación de
+                                                                                 A adquirir / laboratorio
+Fabricación      aire caliente para el micrófono LGA (o módulo comercial con
+                                                                                 FIUNER
+                 ICS-43434), filamento PETG para el gabinete
+                 Osciloscopio, analizador lógico, multímetro, fuente de          Propio / laboratorio
+Instrumental
+                 laboratorio                                                     FIUNER
+    Categoría                                   Ítem                                Disponibilidad
+                                                                                A gestionar (FIUNER /
+Acústica            Calibrador acústico 94 dB SPL @ 1 kHz (IEC 60942)
+                                                                                externo)
+                                                                                A gestionar (FIUNER /
+Acústica            Sonómetro de referencia clase 1 con filtros de octava
+                                                                                externo)
+                    Celulares de prueba (2 Android de versiones distintas y 1
+Comunicaciones      iOS), PC con analizador de Wi-Fi para medir RSSI,           Propio / préstamo
+                    ocupación del canal y latencia
+                                                                               A gestionar (servicio
+Ensayo de campo     Acceso a una cabina audiométrica en uso
+                                                                               de fonoaudiología)
+                    ESP-IDF v5.x, GNU Octave + paquete signal, gnuplot, Python Libre / licencia
+Software
+                    3 (FastAPI), KiCad, FreeCAD, Enterprise Architect, Git     académica
+                    PC con Linux, parlante y placa de audio para generar tonos
+Equipo de trabajo                                                              Propio
+                    de prueba
+ Requerimientos
+                                          Verificar, antes de una sesión de audiometría tonal o de
+                                          forma periódica, que el ruido ambiente dentro de una
+                                          cabina o sala audiométrica no supere los niveles máximos
+                                          por banda de octava de la norma ISO 8253-1, y registrar y
+Uso previsto del producto:
+                                          documentar el resultado.
+                                          Es un instrumento de medición auxiliar: no diagnostica, no
+                                          entra en contacto con pacientes y no almacena datos de
+                                          pacientes.
+                                           •   Primario: licenciado/a en Fonoaudiología o técnico/a
+                                               en audiometría, sin formación específica en acústica;
+                                               necesita un veredicto claro y un registro que pueda
+                                               adjuntar.
+                                           •   Secundario: personal técnico o de ingeniería clínica,
+Perfil del usuario previsto.                   a cargo de la calibración, la configuración y el
+                                               mantenimiento.
+                                           •   Auditor/a: responsable de calidad del servicio o
+                                               evaluador de un ente acreditador, que comprueba
+                                               que un informe corresponde a una medición
+                                               registrada con calibración vigente (Capítulo 2, CU-
+                                               11).
+Requisitos de desempeño HW, SW o FW       Convención: RD-xx = requisito de desempeño, numerado para
+(incluyendo uso normal, almacenamiento,   su trazabilidad hacia casos de uso, decisiones de diseño y
+                                          ensayos (EN-xx). Entre corchetes se indica dónde se
+manipulación y mantenimiento)
+                                          implementa: [HW] hardware (componentes electrónicos,
+                                          alimentación, gabinete); [FW] firmware (programa que corre en
+                                          el microcontrolador ESP32-S3); [SW] software que corre fuera
+                                          del equipo (panel web en el navegador y servidor de gestión). La
+                                          letra entre paréntesis es la prioridad MoSCoW, la misma que
+                                          usa el Capítulo 2: (M) Must, imprescindible para dar por
+                                          cumplido el proyecto; (S) Should, deseable. Ver "Siglas y
+                                          abreviaturas" al final.
+
+                                          Uso normal
+                                           •   RD-01 [HW+FW] (M) Medición simultánea del Leq en
+                                               7 bandas de octava (125 a 8000 Hz).
+                                           •   RD-02 [FW] (M) Filtros de octava dentro de las
+                                               máscaras de IEC 61260-1 clase 2.
+                                           •   RD-03 [HW] (M) Ruido propio por banda al menos 5
+                                               dB por debajo del límite ISO correspondiente.
+                                           •   RD-04 [HW+FW] (M) Rango hasta ≥ 100 dB SPL sin
+                                               saturación; linealidad ±1,0 dB.
+                                           •   RD-05 [FW] (M) Exactitud a 1 kHz tras calibración:
+                                               ±0,5 dB respecto del calibrador.
+                                           •   RD-06a [FW] (M) Tiempo de integración configurable
+                                               de 10 a 120 s (30 s por defecto).
+                            •   RD-06b [HW+FW] (M) Indicación en la pantalla del
+                                equipo actualizada cada ≤ 250 ms.
+                            •   RD-06c [FW+SW] (S) Indicación en el panel web
+                                actualizada cada ≤ 250 ms, con hasta 4 paneles
+                                conectados y una latencia ≤ 300 ms en el 99 % de
+                                las instantáneas.
+                            •   RD-07 [FW] (M) Tiempo real sin pérdida de bloques
+                                (0 desbordes en 8 h) y uso de CPU del núcleo DSP ≤
+                                70 %.
+                            •   RD-08 [HW] (M) Autonomía ≥ 8 h con Wi-Fi activo;
+                                carga completa ≤ 4 h por USB-C con una fuente que
+                                anuncie ≥ 1,5 A (con una fuente de corriente por
+                                defecto, el equipo informa el tiempo estimado).
+                           Almacenamiento
+                            •   RD-09 [HW+FW] (M) Registro de ≥ 1000 sesiones en
+                                microSD, sin corrupción ante un corte de energía.
+                            •   RD-14 [FW+SW] (S) Informe verificable: cada
+                                informe identifica el equipo (número de serie y
+                                versión de firmware), la sesión y las condiciones
+                                aplicadas, y lleva un código de verificación que lo
+                                vincula con el registro guardado, que es inmutable; el
+                                servidor de gestión detecta un PDF modificado o una
+                                sesión alterada después de sincronizarse (Capítulo
+                                2).
+                            •   RD-12 [HW+FW] (S) Guardado entre −10 y 50 °C y
+                                de 10 a 90 % de humedad relativa sin condensación,
+                                sin pérdida de la calibración, la configuración ni los
+                                registros, que se conservan sin alimentación
+                                (memoria no volátil y microSD). Consumo con el
+                                equipo apagado ≤ 100 µA, de modo que la batería
+                                conserve ≥ 50 % de carga tras 3 meses guardado.
+                           Manipulación
+                            •   RD-13 [HW] (S) Resiste una caída de 1 m sobre piso
+                                duro dentro de su estuche y sigue funcionando, con
+                                la calibración dentro de ±0,5 dB. El micrófono tiene
+                                una protección (pantalla antiviento o tapa) y los
+                                conectores USB-C y microSD quedan protegidos del
+                                polvo durante el transporte.
+                           Mantenimiento
+                            •   RD-10 [FW] (M) Factor de calibración persistente con
+                                fecha; aviso de vencimiento a los 12 meses.
+                            •   RD-11 [FW] (S) Actualización de firmware OTA con
+                                reversión automática ante falla.
+                            •   Verificación con calibrador antes de cada jornada;
+                                transporte en estuche; batería reemplazable.
+Interfaz con el usuario:    •   Local: pantalla color con barras por banda frente al
+                                                  límite, veredicto APTA / NO APTA, estado de la
+                                                  batería y de la calibración; 3 pulsadores (medir,
+                                                  calibrar, menú) y un LED bicolor visible desde fuera
+                                                  de la cabina.
+                                              •   Remota: el equipo genera su propio punto de acceso
+                                                  Wi-Fi (no requiere internet) con un panel web en
+                                                  tiempo real, historial de sesiones, descarga CSV e
+                                                  informe HTML imprimible servido por el propio
+                                                  equipo (el servidor de gestión opcional genera
+                                                  además el PDF).
+                                              •   Idioma español; las acciones que borran datos o
+                                                  cambian la calibración piden confirmación.
+                                             Equipo de mano: cuerpo de aproximadamente 160 × 80 ×
+                                             35 mm y ≤ 350 g (estimado: 248 g). Micrófono en una
+                                             placa satélite al extremo de un vástago desmontable de ≈
+Características físicas:                     100 mm, separado del cuerpo; pulsador de encendido;
+                                             portapila accesible; rosca de 1/4" para trípode; conector
+                                             USB-C y ranura microSD con tapas. Gabinete prototipo
+                                             impreso en 3D (PETG).
+                                              •   Los límites de ISO 8253-1:2010 se guardan como
+                                                  una tabla configurable (conducción aérea por
+                                                  defecto; las demás condiciones de la norma se
+                                                  pueden seleccionar). Los valores del prototipo previo
+Límites y tolerancias:                            (35 / 25 / 21 / 26 / 34 / 37 / 43 dB SPL) se revisarán
+                                                  contra el texto de la norma.
+                                              •   Filtros: tolerancias de IEC 61260-1 clase 2.
+                                              •   Diferencia frente al sonómetro de referencia: ±1,5 dB
+                                                  entre 250 Hz y 4 kHz y ±2,0 dB en 125 Hz y 8 kHz.
+                                             Uso en interiores: 10 a 35 °C, humedad relativa de 25 a
+                                             80 % sin condensación. Almacenamiento: −10 a 50 °C.
+                                             Carga de la celda solo dentro de su ventana de
+Requisitos relacionados al ambiente:         temperatura (termistor NTC). Estabilización térmica de 5
+                                             min antes de medir. Debe convivir con equipamiento
+                                             clínico sin interferencias apreciables (inmunidad básica) y
+                                             sin que su propio Wi-Fi degrade la medición.
+                                             5 años, con verificación metrológica anual. La batería es
+Vida útil prevista:                          reemplazable (≈ 300 a 500 ciclos) y el firmware se puede
+                                             actualizar en campo durante toda la vida útil.
+
+Datos históricos (Eventos                    Prototipo del curso de Procesamiento Digital de Señales
+adversos/quejas/fallas de diseños previos,   (UNER, 2026): ESP32 + INMP441, FreeRTOS, enlace
+etc) - Documentación de diseños previos:     UART/USB con un servidor Python (FastAPI, SQLite,
+                                             PDF). Repositorios:
+                                             github.com/andresmach/decibilimetro-iso8253 y
+                                             github.com/andresmach/decibel-iso (PWA para celular).
+                                             El análisis de este diseño mostró las siguientes fallas:
+                                               •   Los coeficientes biquad no dependen de la
+                                                   frecuencia central (equivalen a ω₀ = 0): las bandas
+                                                   de 250 Hz a 8 kHz se comportan como pasabajos
+                                                   (por ejemplo, la de 1 kHz deja pasar de menos de 10
+                                                   Hz a 1117 Hz) y la de 125 Hz mide 1,4 octavas.
+                                                   Además, redondeados a float32, los filtros de 1 kHz y
+                                                   8 kHz quedan inestables. Las mediciones por banda
+                                                   no son válidas.
+                                               •   Un único biquad de 2.º orden no alcanza la
+                                                   selectividad de IEC 61260-1; además, se citaba IEC
+                                                   61672 para los filtros, cuando la norma que
+                                                   corresponde es IEC 61260-1.
+                                               •   El ruido propio del INMP441 (≈ 33 dBA) deja un
+                                                   margen escaso frente al límite de 21 dB SPL en 500
+                                                   Hz.
+                                               •   El sistema dependía de una PC y de un puente físico
+                                                   D17→RX0; la API I2S estaba obsoleta; el buffer
+                                                   circular podía sobrescribirse durante el
+                                                   procesamiento.
+                                               •   Un diseño anterior con micrófono analógico KY-037
+                                                   fue descartado por su ruido y su respuesta en
+                                                   frecuencia no documentada. La PWA para celular es
+                                                   solo indicativa (control automático de ganancia y
+                                                   respuesta del micrófono desconocida).
+                                              Prototipo, materiales estimados (USD, valores de
+                                              referencia sin impuestos de importación):
+                                               •   módulo ESP32-S3-WROOM-1 5 · ICS-43434 y placa
+                                                   satélite 5 · pantalla TFT 9 · microSD 6
+                                               •   celda 18650 y portapila 11,5 · cargador, reguladores,
+                                                   comparador, MOSFET y NTC 6,5 · pasivos y TVS 5 ·
+                                                   pulsadores/LED/conectores 4 · RTC con cristal 2
+Costos:
+                                               •   PCB de 4 capas (parte del lote de 5) 20 · gabinete,
+                                                   vástago y cable 12 → total ≈ USD 86 por prototipo
+                                                   (Capítulo 5)
+                                               •   Desarrollo del firmware: placa ESP32-S3-DevKitC (≈
+                                                   USD 12) y micrófonos de comparación (≈ USD 16).
+                                              Calibrador y sonómetro de referencia: préstamo a
+                                              gestionar (su compra superaría USD 1000). Esfuerzo de
+                                              ingeniería estimado: 558 h.
+
+Requisitos normativos (seguridad eléctrica,    •   ISO 8253-1:2010: niveles máximos de ruido
+compatibilidad electromagnética, normas            ambiente en audiometría (requisito funcional central).
+sanitarias, etc)                               •   IEC 61260-1:2014: filtros de banda de octava (clase
+                                                   2 como objetivo de diseño).
+                                               •   IEC 61672-1:2013: sonómetros (referencia para Leq
+                                                   y ponderaciones); IEC 60942: calibradores acústicos.
+                                                          •   IEC 61010-1: seguridad eléctrica de equipos de
+                                                              medición; IEC 61326-1: compatibilidad
+                                                              electromagnética de equipos de medición (no es un
+                                                              producto médico, por lo que no aplica IEC 60601).
+                                                          •   IEC 62133-2: seguridad de las baterías de litio;
+                                                              módulo Wi-Fi precertificado (verificar homologación
+                                                              ENACOM).
+                                                          •   Arquitectura de firmware modular y testeable; estilo
+                                                              de codificación según BARR-C / guía MISRA-C.
+                                                          •   Trazabilidad entre requisitos, casos de uso, historias
+                                                              de usuario y ensayos (Capítulo 2). En la
+                                                              especificación de requisitos (E1), RD-08 se separa
+                                                              en requisitos singulares (como ya se hizo con RD-06)
+                                                              y las exigencias de interfaz, ambiente, seguridad,
+Otros requisitos esenciales para el diseño:                   límites y características físicas se numeran como
+                                                              RD-15 a RD-19.
+                                                          •   Wi-Fi protegido con WPA2/WPA3 y PMF, con
+                                                              contraseña aleatoria distinta por equipo
+                                                              (configurable); operaciones de técnico con PIN de 6
+                                                              dígitos por desafío y respuesta; actualizaciones solo
+                                                              firmadas; sin datos de pacientes (Capítulo 6).
+                                                          •   Código abierto (licencia MIT) y documentación
+                                                              reproducible.
+
+
+
+ Entregables principales del proyecto (con fecha)
+   N.º                 Entregable                              Criterio de cumplimiento                   Fecha
+                                                  Cada RD es singular, verificable y tiene prioridad,
+         Especificación de requisitos (ERS),      y se traza a ≥ 1 CU o HU y a ≥ 1 ensayo; cada
+   E1    modelo de casos de uso e historias de    ensayo define procedimiento, instrumental,            15/01/2027
+         usuario, plan de ensayos                 criterio de aceptación e incertidumbre máxima
+                                                  admitida; aprobado por el director
+                                                  Las 7 bandas quedan dentro de la máscara clase
+         Informe de diseño del banco de filtros y
+                                                  2 con los coeficientes en float32, todos los polos
+   E2    scripts de verificación contra IEC                                                             26/02/2027
+                                                  dentro del círculo unidad; los scripts reproducen
+         61260-1
+                                                  resultados y figuras sin intervención manual
+         Firmware v0.5: captura y DSP validados EN-01 aprobado en la placa (modo de prueba);
+         en placa de desarrollo, con pruebas      pruebas unitarias aprobadas en la integración
+   E3                                                                                                   31/03/2027
+         unitarias y medición del tiempo de       continua; tiempo de ejecución dentro del
+         ejecución en la placa                    presupuesto del Capítulo 4 y 1 h sin desbordes
+                                                  Sin errores de ERC ni DRC; lista de verificación
+         Esquemático, PCB, lista de materiales y
+   E4                                             del Capítulo 5 cerrada; archivos de fabricación       30/04/2027
+         gabinete del prototipo
+                                                  enviados y gabinete impreso que aloja la placa
+                                                  Todos los CU Must se ejecutan de punta a punta
+         Prototipo integrado v1.0 (hardware,      sobre el prototipo, sin PC (calibrar, medir,
+   E5                                                                                                   11/06/2027
+         firmware, interfaz local y web)          veredicto, registro); versión v1.0 etiquetada en el
+                                                  repositorio
+ N.º                     Entregable                              Criterio de cumplimiento                   Fecha
+                                                    Cada EN ejecutado (o su omisión justificada), con
+         Informe de ensayos y verificación de
+                                                    resultado, incertidumbre y veredicto; matriz RD →
+ E6      requisitos (incluye el ensayo en cabina                                                          09/07/2027
+                                                    EN → resultado completa; EN-05 hecho en al
+         real)
+                                                    menos una cabina real
+                                                    Informe aprobado por el director; manual de
+         Informe final, manuales de usuario y       usuario probado por al menos un/a
+ E7                                                                                                       30/07/2027
+         técnico, y repositorio publicado           fonoaudiólogo/a; el repositorio permite compilar el
+                                                    firmware y regenerar los resultados desde cero
+
+
+
+Ensayos (propuestos para verificación de requerimientos)
+  ID           Req.                           Procedimiento                             Criterio de aceptación
+                           Barrido senoidal digital inyectado en el modo de
+                                                                                  Dentro de las máscaras de IEC
+ EN-01        RD-02        prueba y, luego, barrido eléctrico; respuesta de
+                                                                                  61260-1 clase 2
+                           cada filtro
+                           Micrófono en un acoplador sellado / recinto aislado;   ≥ 5 dB por debajo del límite ISO en
+ EN-02        RD-03
+                           Leq de 60 s por banda                                  cada banda
+            RD-05, RD-     Calibración con calibrador de 94 dB / 1 kHz; 10        Lectura 94,0 ± 0,5 dB; desvío
+ EN-03
+               10          repeticiones retirando y recolocando el calibrador     estándar ≤ 0,2 dB
+                           Tonos en escalones de 5 dB, de 30 a 100 dB SPL,
+ EN-04        RD-04                                                               Error de linealidad ≤ ±1,0 dB
+                           comparados con el sonómetro de referencia
+                           Medición simultánea con el sonómetro de
+                                                                                  ±1,5 dB (250 Hz – 4 kHz); ±2 dB
+ EN-05        RD-01        referencia en una sala y en una cabina real (ruido
+                                                                                  (125 Hz y 8 kHz)
+                           rosa y ambiente)
+                                                                                  0 desbordes; CPU ≤ 70 %;
+             RD-06a a      Funcionamiento continuo de 8 h con registro de
+                                                                                  actualización ≤ 250 ms; latencia
+ EN-06       RD-06c,       desbordes, uso de CPU, pila y latencia, con 4
+                                                                                  hasta el panel ≤ 300 ms en el 99 %
+              RD-07        paneles conectados
+                                                                                  de las instantáneas
+                           Descarga completa con Wi-Fi activo, 4 paneles
+                           recibiendo y medición continua; luego, carga
+ EN-07        RD-08        completa con una fuente USB-C que anuncie ≥ 1,5        Autonomía ≥ 8 h; carga ≤ 4 h
+                           A (y, a título informativo, con una fuente por
+                           defecto)
+                           1000 sesiones sintéticas y 50 cortes de energía        Sin pérdida de sesiones cerradas
+ EN-08        RD-09
+                           aleatorios durante la escritura                        ni corrupción de archivos
+                           Piso de ruido con Wi-Fi activo (4 paneles
+                           recibiendo) frente a inactivo y con USB conectado;
+                                                                                  Diferencia ≤ 1 dB; deriva ≤ 0,5 dB;
+ EN-09       Ambiente      funcionamiento a 10 y 35 °C (según disponibilidad);
+                                                                                  sin daño ni reinicio
+                           descarga electrostática informal y teléfono móvil
+                           cercano (PU-HW-09)
+                           OTA válida, OTA con imagen corrupta o sin firma        El equipo arranca siempre en una
+ EN-10        RD-11        válida y corte durante la actualización (detalle en    imagen válida; calibración y
+                           PU-COM-08)                                             configuración conservadas
+                           Prueba de usabilidad con 3 o más
+                                                                                  Tarea completa en < 5 min; SUS ≥
+ EN-11        Interfaz     fonoaudiólogos/as: calibrar, medir y obtener el
+                                                                                  70
+                           informe sin asistencia
+                           Equipo apagado 72 h a −10 °C y 72 h a 50 °C            Calibración, configuración y
+ EN-12        RD-12        (cámara climática, según disponibilidad); medición     registros intactos; consumo ≤ 100
+                           del consumo apagado                                    µA
+                           Caídas de 1 m sobre piso duro dentro del estuche
+ EN-13        RD-13        (6 caras); luego, verificación funcional y con         Funciona; lectura 94,0 ± 0,5 dB
+                           calibrador
+     ID       Req.                        Procedimiento                           Criterio de aceptación
+                        20 informes válidos; 20 con identificador o código
+                                                                             «Coincide» con datos idénticos;
+                        alterado; 10 PDF con un valor modificado; una
+ EN-14        RD-14                                                          «No coincide» en el 100 % de los
+                        sesión alterada en la microSD después de
+                                                                             alterados; alarma de integridad
+                        sincronizarse
+
+
+
+Regla de decisión de cada ensayo
+ •    Se sigue el criterio de conformidad de IEC 61672-1 e IEC 61260-1: un ensayo cumple si la
+      desviación medida queda dentro del criterio de aceptación y la incertidumbre expandida del
+      ensayo (k = 2) no supera la incertidumbre máxima admitida que fija el plan de ensayos (E1). Si
+      la desviación queda dentro pero la incertidumbre es mayor que la admitida (por ejemplo, por el
+      instrumental de referencia disponible), el resultado es no concluyente y se informa así; no
+      cuenta como cumplido.
+ •    En los ensayos que cuentan eventos (EN-06, EN-08, EN-10 y EN-14) el criterio se aplica
+      directamente, sin incertidumbre.
+
+Criterio de cumplimiento del proyecto
+El proyecto se considerará:
+ •    Cumplido, si se entregan E1 a E7 con su criterio de cumplimiento y se cumplen todos los
+      ensayos.
+ •    Cumplido con observaciones, si se cumplen todos los requisitos Must (RD-01 a RD-10 salvo
+      RD-06c, la parte de EN-09 referida al Wi-Fi y al USB, y EN-05 en al menos una cabina real) y
+      algún requisito Should (RD-06c, RD-11 a RD-14, el resto de EN-09 y EN-11) no se cumple o
+      no se puede ensayar. Cada uno se documenta en E6 con su causa, su impacto en el uso del
+      equipo y una propuesta de mejora.
+ •    No cumplido, si algún requisito Must no se cumple. Si la causa es ajena al proyecto (por
+      ejemplo, no conseguir el sonómetro de referencia, o que el ruido propio de los micrófonos
+      MEMS disponibles no alcance RD-03), el alcance se renegocia con el director mediante el
+      control de cambios (Capítulo 2) antes de E6, y no después de conocer los resultados.
+ •    En términos del objetivo general, el criterio central es que el prototipo verifique una cabina real
+      frente a ISO 8253-1, con un resultado que concuerde con el sonómetro de referencia (EN-05),
+      y deje un registro de esa medición.
+Desglose del trabajo en tareas
+     ID                                           Tarea                                              Horas
+      1    Requisitos y modelado                                                                      40
+     1.1   Relevamiento con usuarios (fonoaudiólogos/as)                                               8
+     1.2   Especificación de requisitos (ERS)                                                         12
+     1.3   Casos de uso, historias de usuario y trazabilidad                                          12
+     1.4   Plan de ensayos                                                                             8
+      2    Procesamiento digital de señales                                                           84
+     2.1   Estudio de ISO 8253-1, IEC 61260-1 e IEC 61672-1                                           12
+     2.2   Diseño y simulación del banco de filtros multitasa                                         24
+     2.3   Implementación embebida (ESP-DSP)                                                          24
+           Pruebas unitarias (host y MCU), validación cruzada con Octave e integración
+     2.4                                                                                               24
+           continua
+     3     Firmware                                                                                   180
+ID                                             Tarea                                    Horas
+3.1   Arquitectura en capas y migración a i2s_std                                        24
+3.2   Tareas RTOS, buffers, Leq y máquina de estados                                     32
+3.3   Calibración y persistencia (NVS)                                                   12
+3.4   Registro en microSD                                                                16
+3.5   Interfaz local (pantalla, botones, LED)                                            24
+3.6   Wi-Fi, servidor web, WebSocket, protocolo, seguridad y verificación de informes    44
+3.7   Actualización OTA firmada, reversión y recuperación de fábrica                     16
+3.8   Pruebas de concurrencia y robustez (FSM, fallas inyectadas)                        12
+ 4    Hardware                                                                           90
+4.1   Selección de componentes y montaje del micrófono ICS-43434                         16
+4.2   Diseño de la alimentación a batería                                                16
+4.3   Esquemático                                                                        20
+4.4   Diseño del PCB                                                                     20
+4.5   Fabricación, armado y pruebas de hardware (PU-HW)                                  10
+4.6   Gabinete                                                                            8
+ 5    Software de gestión                                                                34
+5.1   Adaptación del servidor: sincronización, historial, informe PDF y verificación     34
+ 6    Ensayos                                                                            70
+6.1   Ensayos eléctricos, de filtros y de ruido propio                                   30
+6.2   Ensayos de tiempo real, autonomía, almacenamiento y caída                          20
+6.3   Comparación con referencia, cabina real y usabilidad                               20
+ 7    Documentación                                                                      60
+7.1   Manual de usuario                                                                  12
+7.2   Manual técnico                                                                     16
+7.3   Informe final                                                                      32
+      Total                                                                              558
+Diagrama de Gantt
+Período: diciembre de 2026 a julio de 2027 (meses 2026–2027). Las celdas sombreadas indican la
+ejecución de cada tarea; la última fila ubica los entregables.
+                                 Tarea                                  Dic   Ene   Feb   Mar   Abr   May   Jun   Jul
+1 Requisitos y modelado
+
+1.1 Relevamiento con usuarios (fonoaudiólogos/as)
+
+1.2 Especificación de requisitos (ERS)
+
+1.3 Casos de uso, historias de usuario y trazabilidad
+
+1.4 Plan de ensayos
+
+2 Procesamiento digital de señales
+
+2.1 Estudio de ISO 8253-1, IEC 61260-1 e IEC 61672-1
+
+2.2 Diseño y simulación del banco de filtros multitasa
+
+2.3 Implementación embebida (ESP-DSP)
+2.4 Pruebas unitarias (host y MCU), validación cruzada con Octave e
+integración continua
+3 Firmware
+
+3.1 Arquitectura en capas y migración a i2s_std
+
+3.2 Tareas RTOS, buffers, Leq y máquina de estados
+
+3.3 Calibración y persistencia (NVS)
+
+3.4 Registro en microSD
+
+3.5 Interfaz local (pantalla, botones, LED)
+3.6 Wi-Fi, servidor web, WebSocket, protocolo, seguridad y
+verificación de informes
+3.7 Actualización OTA firmada, reversión y recuperación de fábrica
+
+3.8 Pruebas de concurrencia y robustez (FSM, fallas inyectadas)
+
+4 Hardware
+
+4.1 Selección de componentes y montaje del micrófono ICS-43434
+
+4.2 Diseño de la alimentación a batería
+
+4.3 Esquemático
+
+4.4 Diseño del PCB
+
+4.5 Fabricación, armado y pruebas de hardware (PU-HW)
+
+4.6 Gabinete
+
+5 Software de gestión
+5.1 Adaptación del servidor: sincronización, historial, informe PDF y
+verificación
+6 Ensayos
+
+6.1 Ensayos eléctricos, de filtros y de ruido propio
+
+6.2 Ensayos de tiempo real, autonomía, almacenamiento y caída
+
+6.3 Comparación con referencia, cabina real y usabilidad
+
+7 Documentación
+
+7.1 Manual de usuario
+
+7.2 Manual técnico
+                                 Tarea                             Dic   Ene   Feb    Mar    Abr    May    Jun      Jul
+7.3 Informe final
+                                                                                                                    E6
+Entregables                                                              E1    E2     E3     E4            E5
+                                                                                                                    E7
+
+
+
+Referencias
+ •    ISO 8253-1:2010. Acoustics — Audiometric test methods — Part 1: Pure-tone air and bone
+      conduction audiometry. International Organization for Standardization.
+ •    IEC 61260-1:2014. Electroacoustics — Octave-band and fractional-octave-band filters — Part
+      1: Specifications. International Electrotechnical Commission.
+ •    IEC 61672-1:2013. Electroacoustics — Sound level meters — Part 1: Specifications.
+      International Electrotechnical Commission.
+ •    IEC 60942:2017. Electroacoustics — Sound calibrators. International Electrotechnical
+      Commission.
+ •    IEC 61010-1:2010 / IEC 61326-1:2020. Seguridad eléctrica y compatibilidad electromagnética
+      de equipos de medida, control y laboratorio.
+ •    Espressif Systems. ESP-IDF Programming Guide (v5.x) y ESP32-S3 Technical Reference
+      Manual.
+ •    Espressif Systems. ESP-DSP Library — Documentation.
+ •    TDK InvenSense. ICS-43434 Multi-Mode Microphone with I2S Digital Output — Datasheet.
+      InvenSense. INMP441 — Datasheet.
+ •    Barry, R. Mastering the FreeRTOS Real Time Kernel — A Hands-On Tutorial Guide. Real
+      Time Engineers Ltd.
+ •    Smith, S. W. The Scientist and Engineer's Guide to Digital Signal Processing. California
+      Technical Publishing, 1997.
+ •    Oppenheim, A. V.; Schafer, R. W. Tratamiento de señales en tiempo discreto, 3.ª ed. Pearson,
+      2011.
+ •    Sommerville, I. Ingeniería de Software, 9.ª ed. Pearson, 2011.
+ •    Cohn, M. User Stories Applied: For Agile Software Development. Addison-Wesley, 2004.
+ •    Machtey, A. Decibelímetro de bandas de octava ISO 8253-1 — firmware y servidor.
+      github.com/andresmach/decibilimetro-iso8253, 2026.
+ •    GNU Octave y paquete signal 1.4.5 (diseño y verificación de filtros).
+
+Siglas y abreviaturas
+  Sigla                            Significado                  Sigla                   Significado
+RD-xx               Requisito de desempeño (numerado)        EN-xx        Ensayo de verificación
+E1…E7               Entregables del proyecto                 CU / HU      Caso de uso / historia de usuario
+                    Hardware: electrónica, alimentación y
+HW                                                           FW           Firmware: programa del microcontrolador
+                    gabinete
+                    Software fuera del equipo: panel web y
+SW                                                           ERS          Especificación de requisitos de software
+                    servidor
+DSP                 Procesamiento digital de señales         IIR          Filtro de respuesta al impulso infinita
+                    Nivel continuo equivalente de presión
+Leq                                                          dB SPL       Nivel de presión sonora (ref. 20 µPa)
+                    sonora
+      Sigla                 Significado                  Sigla                 Significado
+                                                                 Sistema microelectromecánico
+dBA           Nivel con ponderación A                  MEMS
+                                                                 (micrófono)
+I2S           Bus serie de audio digital               DMA       Acceso directo a memoria
+              Sistema operativo de tiempo real
+RTOS                                                   NVS       Memoria no volátil del ESP32
+              (FreeRTOS)
+OTA           Actualización de firmware inalámbrica    PCB       Circuito impreso
+TFT           Pantalla de cristal líquido color        LDO       Regulador lineal de baja caída
+LGA           Encapsulado de contactos planos          PWA       Aplicación web progresiva (celular)
+TRL           Nivel de madurez tecnológica             RTC       Reloj de tiempo real
+WPA2/
+              Protocolos de seguridad de redes Wi-Fi   PMF       Tramas de gestión protegidas (Wi-Fi)
+WPA3
+              Formato de texto para datos
+JSON
+              estructurados
+

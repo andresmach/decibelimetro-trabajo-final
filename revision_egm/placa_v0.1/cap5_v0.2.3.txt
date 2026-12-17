@@ -1,0 +1,717 @@
+                           Universidad Nacional de Entre Ríos
+                                  Facultad de Ingeniería
+                         Especialización en Sistemas Embebidos
+
+
+
+                                     Capítulo 5
+                             Diseño de Hardware
+Alimentación autónoma, cadena del micrófono, circuito impreso y
+                          gabinete
+
+Analizador autónomo de ruido ambiente por bandas de octava para la verificación
+                 de cabinas audiométricas según ISO 8253-1
+
+
+
+
+Autor: Andrés Machtey
+Director: Esp. Víctor Valotto (FIUNER)
+Versión: 0.2.3 (revisada con el método Elephant–Goldfish; ajustada con el
+esquemático v0.1) · Diciembre de 2026
+Material reproducible: hw/analisis_potencia.py, hw/graficos_hw.gp, hw/resultados/ y
+scripts/diagrama_hw.py
+Siglas y convenciones
+      Sigla                  Significado                    Sigla                       Significado
+LDO            Regulador lineal de baja caída           PSRR / PSR       Rechazo al rizado de la alimentación
+OCV            Tensión a circuito abierto de la celda   SoC              Estado de carga de la batería
+               Líneas de configuración del conector                      Descarga electrostática / diodo
+CC                                                      ESD / TVS
+               USB-C                                                     supresor
+ADC            Conversor analógico-digital              GPIO             Entrada/salida de propósito general
+I2S            Bus serie de audio digital               SPI / SDMMC      Bus serie / controlador de tarjetas SD
+                                                                         Land Grid Array: contactos planos en
+PCB            Circuito impreso                         LGA
+                                                                         la cara inferior
+NTC            Termistor de coeficiente negativo        EMC              Compatibilidad electromagnética
+                                                                         Modulación por frecuencia de pulsos
+FMEA           Análisis de modos de falla y efectos     PFM
+                                                                         (carga liviana)
+BOM            Lista de materiales                      PSRAM            RAM externa del módulo
+
+
+Los identificadores RD, EN, CU, D3.x y D4.x remiten al anteproyecto, al Capítulo 2 (Ingeniería de
+Software) y a los Capítulos 3 y 4; las pruebas nuevas son PU-HW-xx, los hallazgos H5.x y las
+decisiones D5.x. Todos los consumos son supuestos tomados de hojas de datos o de práctica
+habitual, elegidos del lado conservador; se reemplazan por mediciones (PU-HW-02, EN-07). Los
+números de parte son candidatos que se confirman al capturar el esquemático (entregable E4). En
+las tablas, "modo medición" designa el estado del equipo, no un valor medido.
+
+5.1 Enfoque del capítulo
+Este capítulo analiza el proyecto desde el diseño de hardware de sistemas embebidos:
+la alimentación a batería y su autonomía, la carga, el encendido y el apagado, la cadena
+del micrófono, la asignación de pines, el circuito impreso, el gabinete, el análisis de fallas
+y la normativa. Parte del análisis del prototipo del curso de DSP, armado sobre una placa
+de desarrollo y un protoboard, y llega a una arquitectura de hardware propia, justificada
+con cálculos reproducibles [11, 12]. Al tratarse de un diseño preliminar, el esquemático
+completo y el PCB son el entregable E4; aquí se fijan la arquitectura, los cálculos y las
+decisiones que los condicionan.
+
+Requisitos que condicionan el hardware
+  Requisito            Enunciado (anteproyecto)                       Consecuencia para el hardware
+               Ruido propio por banda ≥ 5 dB bajo el límite   Micrófono de bajo ruido; alimentación del
+RD-03
+               ISO                                            micrófono sin rizado que se sume al piso
+RD-04          Hasta ≥ 100 dB SPL sin saturar                 Sobrecarga acústica del micrófono ≥ 110 dB SPL
+               Autonomía ≥ 8 h con Wi-Fi; carga ≤ 4 h por     Capacidad de la celda, regulador, corriente de
+RD-08
+               USB-C                                          carga, comportamiento con el equipo apagado
+                                                              Aviso de pérdida de alimentación (/PGOOD,
+RD-09          Sesiones sin corrupción ante cortes
+                                                              detector de caída de tensión) y reserva en el riel
+               Guardado de −10 a 50 °C; consumo apagado
+RD-12                                                         Apagado real y comandable; fugas mínimas
+               ≤ 100 µA
+               Caída de 1 m en el estuche; conectores
+RD-13                                                         Fijación de celda y placa; micrófono protegido
+               protegidos
+Físicas        ≈ 160 × 80 × 35 mm (cuerpo), ≤ 350 g           Formato de celda, pantalla y apilado
+               Uso de 10 a 35 °C, 25 a 80 % de HR;            Térmica del gabinete; carga solo dentro de la
+Ambiente
+               estabilización de 5 min                        ventana de temperatura de la celda
+Normativos     IEC 61010-1, IEC 61326-1, IEC 62133-2          Celda certificada, protecciones, EMC
+             Tabla 5.1. Requisitos del anteproyecto que condicionan el diseño de hardware.
+
+
+5.2 Análisis del hardware previo
+El prototipo del curso usaba una placa ESP32 DevKit v1 alimentada por el USB de una
+PC, un módulo con el micrófono INMP441 conectado con cables Dupont sobre un
+protoboard y un puente de cable para sacar los datos por la consola USB. La Tabla 5.2
+resume los hallazgos.
+  ID                     Hallazgo                         Evidencia                 Consecuencia              Sev.
+       Micrófono alimentado desde el 3V3 de la
+       placa de desarrollo, el mismo regulador     README: conexión          Rizado digital en la
+H5.1   que el ESP32 y su Wi-Fi; la lista de        VDD → 3V3; tabla de       alimentación del micrófono     Alta
+       materiales menciona un LDO dedicado         materiales                (sección 5.5)
+       que el cableado no usa
+       Micrófono INMP441: margen de 3,5 dB en
+H5.2                                               Capítulo 3, sección 3.8   No cumple RD-03                Alta
+       500 Hz
+       Bus I2S con cables Dupont de longitud
+                                                                             Reflexiones e interferencia;
+H5.3   variable sobre protoboard; reloj de 3,3     README: conexiones                                       Media
+                                                                             fallas intermitentes
+       MHz sin resistencias serie
+       WS en GPIO15 y BCLK en GPIO14 del
+                                                                             Comportamiento indefinido
+H5.4   ESP32 original: pines de configuración de   app_config.h                                             Media
+                                                                             durante el arranque
+       arranque y de JTAG
+       Dependencia de la PC: sin batería, sin                                No es un instrumento
+H5.5                                               README: diagrama                                         Alta
+       cargador, sin interfaz propia                                         autónomo
+       Puente de cable D17 → RX0 sobre las                                   Solución dependiente de la
+                                                   README: truco de "un
+H5.6   líneas de la consola, que también usa el                              placa; posible conflicto       Media
+                                                   solo cable USB"
+       conversor USB de la placa                                             eléctrico (a verificar)
+       Micrófono en el protoboard, junto a la                                Error de nivel en bandas
+H5.7                                               Montaje                                                  Media
+       placa y los cables                                                    altas no caracterizado
+H5.8   Sin protección ESD propia ni gabinete       Montaje                   No apto para uso en campo      Media
+
+
+                             Tabla 5.2. Hallazgos en el hardware del prototipo.
+
+Ningún elemento de hardware del prototipo se conserva en el diseño autónomo. La placa
+de desarrollo se mantiene solo como plataforma para el firmware hasta disponer del PCB
+propio (entregables E3 y E4).
+
+5.3 Arquitectura y selección de componentes
+La Figura 5.1 muestra la arquitectura de hardware con sus buses, tensiones y conectores.
+El micrófono digital va en una placa satélite al extremo de un vástago (J2). El módulo
+ESP32-S3 concentra el procesamiento, la radio y el USB nativo. La pantalla usa SPI2, la
+microSD el controlador SDMMC y la alimentación se detalla en la Figura 5.2. Un reloj de
+tiempo real (RTC) por I2C conserva la fecha con el equipo apagado (decisión D6.7 del
+Capítulo 6).
+                  Figura 5.1. Diagrama de hardware por bloques: buses, tensiones y conectores.
+
+    Función              Alternativas evaluadas                  Elegido                          Motivo
+                                                                                 Antena integrada y radio certificada;
+Procesador y         Placa de desarrollo; chip suelto;   WROOM-1 N16R8 (sin      16 MB de flash y 8 MB de PSRAM;
+radio                módulo ESP32-S3-WROOM-1             sufijo V)               USB nativo; GPIO47/48 a 3,3 V (las
+                                                                                 variantes "V" los llevan a 1,8 V)
+                                                                                 SNR 65 dBA (EIN 29 dBA),
+                     INMP441; ICS-43434; electret +                              sobrecarga 120 dB SPL, sensibilidad
+Micrófono                                                ICS-43434
+                     códec                                                       ±1 dB, 490 µA [3]; misma interfaz I2S
+                                                                                 (D3.2)
+                                                                                 Sin rizado PFM ni emisión de
+Regulador                                                                        conmutación; el buck-boost daría solo
+                     LDO; buck-boost                     LDO 3,3 V ≥ 600 mA
+principal                                                                        un 8 % más de autonomía (sección
+                                                                                 5.4)
+Regulador del        Riel digital compartido; LDO                                6,5 µVrms, 12 µA de reposo [4]; aísla
+                                                         LP5907-3.3
+micrófono            dedicado                                                    las ráfagas del Wi-Fi
+                                                                                 Camino de potencia, entrada hasta 1,5
+                                                                                 A, corriente de carga fija por
+Cargador             TP4056; MCP73831; BQ24074           BQ24074
+                                                                                 resistencia, entrada TS para termistor
+                                                                                 [5]
+                     18650 2600 mAh; 18650 3000          18650 3000 mAh          Cumple RD-08 en el peor caso (Tabla
+Batería
+                     mAh; LiPo 3000 mAh                  protegida               5.5); reemplazable por el usuario
+                                                                                 Legible y en color para el veredicto;
+Pantalla             OLED 1,3"; TFT 2,4–2,8" SPI         TFT de 2,8 in SPI
+                                                                                 retroiluminación regulable
+                                                                                 Capacidad, extracción por el usuario,
+                     Flash interna; microSD por SPI o
+Almacenamiento                                           microSD por SDMMC       bus independiente de la pantalla
+                     SDMMC
+                                                                                 (Capítulo 4)
+                                                                                 El ESP32-S3 queda sin alimentación
+                     Sin RTC (hora por la red); RTC      RTC I2C de              al apagarse (D5.4) y pierde la hora; ≈
+Reloj de tiempo
+                     del ESP32-S3; RTC externo con       nanopotencia (familia   45 nA en respaldo desde la celda, que
+real
+                     respaldo                            RV-3028-C7)             además deshabilita su I2C (sin
+                                                                                 realimentación) [13]
+                           Tabla 5.3. Selección de los componentes principales.
+
+
+5.4 Alimentación, autonomía y carga
+La Figura 5.2 muestra el árbol de alimentación: el cargador con camino de potencia
+alimenta la salida OUT desde el USB o desde la celda; un conmutador de encendido con
+enclavamiento entrega VSYS a los dos reguladores; y el firmware supervisa la batería y
+puede apagar el equipo.
+
+
+
+
+  Figura 5.2. Árbol de alimentación: protección de polaridad, termistor, comparador de CC, conmutador con
+                           enclavamiento, LDO digital y LDO dedicado al micrófono.
+
+Presupuesto de consumo
+                                                     Modo medición       Modo reposo
+                      Carga                                                               Peor caso [mA]
+                                                         [mA]               [mA]
+ESP32-S3 con Wi-Fi en punto de acceso (recepción
+                                                           145               130                170
+continua, 240 MHz)
+Pantalla: controlador                                        5                5                  5
+Pantalla: retroiluminación (PWM)                            20                8                  40
+microSD (promedio con escrituras)                            1               0,5                 3
+LED bicolor (promedio)                                       2                1                  5
+Micrófono ICS-43434                                        0,49               0                 0,49
+Transmisión Wi-Fi a 4 paneles (Capítulo 6)                   7                1                  7
+Reposo de reguladores, divisor y RTC                        0,2              0,2                0,2
+Total                                                      181               146                231
+Tabla 5.4. Presupuesto de consumo supuesto. En modo punto de acceso la radio no entra en suspensión, por
+ lo que el ESP32-S3 se supuso cerca de su consumo de recepción más la CPU; en reposo se mantiene 240
+ MHz como supuesto conservador (el Capítulo 4 reduce la frecuencia). La transmisión a los paneles (≈ 3,5 %
+              del tiempo, Capítulo 6) se suma a la recepción continua. Pico del sistema: 450 mA.
+
+Corte por batería baja y regulador
+Entre la celda y VSYS hay una resistencia serie que se estimó en 250 mΩ: resistencia
+interna de la celda (80 mΩ), protección de la celda (50 mΩ), MOSFET de polaridad (25
+mΩ), FET de batería del cargador (50 mΩ) y conmutador y contactos (45 mΩ). El firmware
+cierra la sesión y apaga cuando VSYS con carga, promediado durante 1 s y con 100 mV
+de histéresis, baja de 3,50 V:
+        OCV_corte = 3,50 V + 0,181 A · 0,25 Ω = 3,55 V ⇒ carga utilizable ≈ 94 %                       (1)
+En ese punto, un pico de 450 mA lleva VSYS a 3,43 V y el riel digital a ≈ 3,18 V (con 0,25
+V de caída del LDO): el LDO sale brevemente de regulación, pero el ESP32-S3 funciona
+entre 3,0 y 3,6 V, de modo que no es un límite duro. El riel del micrófono sigue en 3,3 V,
+porque el LP5907 cae pocos milivoltios con 0,5 mA. La diferencia de niveles entre el
+micrófono (3,3 V) y el ESP32 (≥ 3,18 V) queda dentro del margen de 0,3 V de sus
+entradas.
+Un buck-boost aprovecharía el 98 % de la carga y tomaría 0,965 veces la corriente de
+carga (rendimiento del 90 %): 8 % más de autonomía. Decisión D5.1: LDO de 3,3 V (≥
+600 mA, caída ≤ 250 mV al pico). El argumento no es solo el ruido en el micrófono, que
+ya tiene su propio LDO, sino que un buck-boost a baja carga trabaja en modo PFM, con
+un rizado de frecuencia variable que puede caer en la banda audible y acoplarse por
+masa y por el cable del vástago, además de sumar emisión cerca de la antena y del bus
+I2S. El 8 % no compensa ese riesgo cuando la autonomía con LDO cumple RD-08.
+Batería y autonomía
+
+
+
+
+    Figura 5.3. Izquierda: autonomía según la corriente media, para celdas nuevas y al fin de vida a 10 °C.
+                        Derecha: tensión típica de una celda Li-ion y corte del firmware.
+
+                                                                Modo            Modo reposo
+         Batería                      Condición                                                   Peor caso [h]
+                                                              medición [h]          [h]
+18650 2600 mAh              Nueva, 25 °C                         13,5              16,8                10,6
+18650 2600 mAh              Fin de vida (80 %), 10 °C             9,7              12,0                7,6
+18650 3000 mAh              Nueva, 25 °C                         15,6              19,4                12,2
+18650 3000 mAh              Fin de vida (80 %)                   12,4              15,4                9,7
+18650 3000 mAh              Fin de vida (80 %), 10 °C            11,1              13,8                8,7
+
+
+Tabla 5.5. Autonomía estimada. Para el fin de vida la resistencia serie se multiplica por 1,5 y, a 10 °C, por 2, lo
+             que sube el corte; "fin de vida y 10 °C" aplica además un factor 0,72 a la capacidad.
+
+Decisión D5.2: celda 18650 de 3000 mAh protegida, en portapila. La de 2600 mAh no
+cumple el peor caso al fin de vida a 10 °C (7,6 h). La de 3000 mAh da 8,7 h, con la
+transmisión a 4 paneles incluida. Sensibilidad: si el ESP32-S3 consume 20 mA más que
+lo supuesto, el peor caso baja a 8,0 h; con 40 mA más, a 7,4 h, por debajo de RD-08. En
+ese caso la mitigación es reducir la retroiluminación o apagar el Wi-Fi tras un tiempo sin
+clientes (Capítulo 4), y EN-07 decide.
+
+Carga por USB-C
+En el BQ24074 la corriente de carga la fija una resistencia en ISET, mientras que
+EN1/EN2 e ILIM limitan la corriente de entrada, que se reparte entre el sistema y la
+batería [5]. Se eligen ISET = 0,8 A (para limitar la disipación) e ILIM = 1,36 A típico: con la
+tolerancia del integrado el máximo es de 1,46 A, por debajo de los 1,5 A que ofrece la
+fuente. Con resistencias en EN1/EN2 referidas a la entrada, el modo por defecto es
+USB500. Un comparador doble compara CC1 y CC2 (la línea activa depende de la
+orientación del cable) con 0,66 V, obtenidos de una referencia de 2,5 V. Se alimenta
+desde VBUS, así que no consume de la celda. Ese es el umbral por encima del cual la
+fuente anuncia al menos 1,5 A [7], y conmuta a modo ILIM. Así, la selección no depende
+del ESP32 y funciona con el equipo apagado, que es el caso típico de carga; el
+firmware solo lee la salida del comparador.
+                                                                        Corriente de
+                    Fuente                            Equipo                              Tiempo estimado
+                                                                           carga
+                                                Apagado o
+USB-C que anuncia ≥ 1,5 A                                                  800 mA               3,6 h
+                                                encendido
+Corriente por defecto (puerto de PC, cargador
+                                                Apagado                    500 mA               5,4 h
+USB-A con cable A-C)
+Corriente por defecto                           Encendido (181 mA)         319 mA               8,1 h
+
+
+         Tabla 5.6. Tiempo de carga de la celda de 3000 mAh (aproximación t ≈ 0,8 · C / I + 0,6 h).
+
+Decisión D5.3: cargador BQ24074 con ISET = 0,8 A, ILIM = 1,36 A, selección de modo
+por comparador de CC y termistor NTC de 10 kΩ (B = 3950; corte a ≈ 47 °C) acoplado a
+la celda en la entrada TS, para que no cargue fuera de su ventana de temperatura (las
+18650 protegidas no traen termistor). El temporizador de seguridad se fija en 7,5 h,
+porque el valor por defecto (5 h) puede cortar la carga de 5,4 h. RD-08 (≤ 4 h) se cumple
+con una fuente que anuncie ≥ 1,5 A; con una fuente por defecto, el equipo informa el
+tiempo estimado. Un puerto USB 2.0 solo garantiza 100 mA sin enumeración; tomar 500
+mA en modo por defecto es práctica habitual de los cargadores, pero queda declarado
+como limitación.
+
+Encendido, apagado y almacenamiento
+Decisión D5.4: conmutador de encendido con enclavamiento. Un P-MOSFET entre
+OUT y VSYS se enciende con el pulsador y queda enclavado por la línea POWER_HOLD
+del ESP32-S3. El firmware apaga el equipo liberando esa línea, ya sea por una pulsación
+larga o por batería crítica. Esto materializa el estado APAGADO del anexo y del Capítulo
+4, y evita la descarga profunda que produciría un interruptor manual dejado cerrado. Con
+el equipo apagado quedan la protección de la celda (3 µA), la fuga del cargador sin
+entrada (típica de 4,3 µA, máxima de 6,5 µA [5]), el divisor de batería (2,1 µA), el
+conmutador (1 µA) y el RTC en respaldo (≈ 0,05 µA): ≈ 12,65 µA frente a los 100 µA de
+RD-12. En 3 meses, la autodescarga química (≈ 270 mAh) y la electrónica (28 mAh) dejan
+≈ 90 % de la carga.
+Medición de la batería. El divisor de 2 × 1 MΩ con 100 nF va sobre el nodo BAT, de
+modo que mide la celda también mientras carga. Con el ESP32 apagado, la corriente
+hacia su pin queda limitada a ≈ 2 µA. Las salidas /CHG y /PGOOD son de drenador
+abierto con pull-up a 3V3_D, así que tampoco realimentan el ESP32 cuando está
+apagado.
+Reloj de tiempo real. El RTC se alimenta desde 3V3_D y conmuta a su entrada de
+respaldo, conectada a BAT, cuando el equipo se apaga. Esa conmutación viene
+desactivada de fábrica y la habilita el firmware (conmutación por nivel, BSM = 11). En
+respaldo deshabilita su interfaz I2C, de modo que los pull-ups, alimentados desde 3V3_D,
+no realimentan el ESP32. Al cambiar la celda la hora se pierde y el firmware la recupera
+desde el navegador (Capítulo 6). Su dueño en el firmware es T_MON (Capítulo 4).
+Protección de polaridad. Como la celda la cambia el usuario, el equipo debe tolerar una
+inserción invertida. Un P-MOSFET en serie no alcanza: con el USB conectado, la tensión
+del cargador lo encendería y lo uniría a la celda invertida. Se usan dos N-MOSFET en el
+retorno: uno conduce la corriente de carga y descarga, y el otro lo mantiene apagado si
+detecta la celda al revés. Su resistencia es del orden de los 25 mΩ ya incluidos en la
+resistencia serie. El circuito se ensaya con una fuente limitada (PU-HW-08) antes de usar
+una celda real.
+
+5.5 Cadena del micrófono
+Rizado admisible en la alimentación
+El ICS-43434 especifica un rechazo a la alimentación de −100 dBFS para un rizado de
+100 mVpp (onda cuadrada de 217 Hz) [3], con fondo de escala de unos 120 dB SPL. Se
+adopta como objetivo que el efecto del rizado quede 10 dB por debajo del piso del ICS-
+43434 en 500 Hz (13,5 dB SPL, Capítulo 3), en −116,5 dBFS. Con dos supuestos
+explícitos (que la PSR escala linealmente con la amplitud y que una cifra de banda ancha
+a 217 Hz representa el efecto dentro de una banda de octava):
+           V_rizado,adm ≈ 100 mVpp · 10^((−116,5 − (−100)) / 20) ≈ 15 mVpp               (2)
+El Wi-Fi en modo punto de acceso transmite balizas cada 102,4 ms (9,77 Hz, con
+armónicos en todas las bandas) y ráfagas de datos. Un escalón de 300 mA produce ≈ 75
+mVpp en VSYS (300 mA × 0,25 Ω). Un LDO compartido con el ESP32 respondería a esos
+escalones con transitorios de decenas de milivoltios según su respuesta dinámica (a
+medir), del mismo orden que el valor admisible. Con un LDO dedicado de 60 dB de PSRR
+quedan ≈ 75 µVpp en el micrófono. El otro camino de acoplamiento es el retorno común
+de masa: el riel del micrófono vuelve por el plano de masa continuo y por la malla del
+cable, lejos de los retornos del LDO digital y del cargador.
+Decisión D5.5: riel propio para el micrófono. Un filtro RC (10 Ω, 10 µF) desde VSYS
+alimenta un LP5907-3.3 que solo alimenta la placa satélite, a través de una perla de ferrita
+y con 100 nF junto al micrófono. Con USB conectado VSYS sube a 4,4 V (salida regulada
+del cargador) y lleva ruido de la entrada: el LP5907 lo atenúa igual, pero EN-09 incluye un
+caso con USB conectado. Medir mientras carga se permite y queda registrado en la
+sesión.
+
+Placa satélite e integridad de la señal
+ • Montaje acústico: el ICS-43434 tiene el puerto acústico en la cara inferior. La placa
+   satélite lleva una perforación bajo el puerto, una junta que sella el camino acústico y
+   una pantalla antiviento, siguiendo la nota de aplicación del fabricante [6].
+ • Ensamblado: el encapsulado LGA de 3,50 × 2,65 × 0,98 mm requiere pasta por
+   plantilla y refusión. Para el primer prototipo se puede usar un módulo comercial con el
+   ICS-43434 ya montado.
+ • Señales: el reloj de bit es de 48 kHz × 64 = 3,072 MHz. El cable apantallado tiene 5
+   conductores (VDD, GND, BCLK, WS, SD) más la malla, ≈ 15 cm, con GND entre
+   BCLK y SD. Lleva resistencias serie de 33 Ω en el origen de cada señal (BCLK y WS
+   en el ESP32, SD en el micrófono) y el pull-down de 100 kΩ en SD que recomienda el
+   fabricante para la línea en alta impedancia. L/R va a GND.
+ • Interferencia de RF: un micrófono MEMS puede demodular la portadora de 2,4 GHz.
+   Se colocan capacitores pequeños a masa (decenas de pF) y ferritas en las líneas de
+   la placa satélite. La malla se conecta a masa en ambos extremos: a 2,4 GHz un
+   cuarto de onda mide ≈ 3 cm y una malla conectada en un solo extremo actuaría como
+   antena. La antena del módulo va en el extremo opuesto al vástago.
+ • Influencia del gabinete: a 8 kHz la longitud de onda es de ≈ 4,3 cm, comparable al
+   cuerpo del equipo. El vástago de ≈ 100 mm aleja el micrófono del cuerpo, y el efecto
+   residual se corrige con las correcciones C_b por banda del Capítulo 3, ajustadas en
+   EN-05.
+
+5.6 Asignación de pines
+En el módulo ESP32-S3-WROOM-1 N16R8 no se usan: GPIO26 a GPIO32 (flash),
+GPIO33 a GPIO37 (PSRAM octal), los pines de configuración de arranque GPIO0,
+GPIO3, GPIO45 y GPIO46 (salvo GPIO0 como botón interno de servicio) ni el ADC2, que
+no está disponible con el Wi-Fi activo. Las entradas analógicas van en el ADC1 (GPIO1 a
+GPIO10), la pantalla en los pines dedicados de SPI2 y la microSD en pines libres, porque
+el controlador SDMMC del ESP32-S3 se enruta por la matriz de GPIO. GPIO39 a GPIO42
+tienen función JTAG por pines, que no se usa porque la depuración va por el USB nativo.
+La Tabla 5.7 resume la asignación.
+               Función                    GPIO                      Función                        GPIO
+VBAT (divisor sobre BAT) · ADC1              1        TFT DC                                          9
+POWER_HOLD (enclavamiento)                   2        TFT CS (SPI2)                                  10
+Lectura del pulsador de encendido            4        TFT MOSI (SPI2)                                11
+Cargador /CHG                                5        TFT SCLK (SPI2)                                12
+Cargador /PGOOD                              6        I2C SDA (RTC; táctil futuro por I2C)           13
+Comparador "fuente ≥ 1,5 A"                  7        TFT retroiluminación (PWM)                     14
+I2S BCLK / WS / SD                     15 / 16 / 17   I2C SCL (RTC)                                  21
+Pulsadores MEDIR / CAL / MENÚ           8 / 18 / 47   microSD CMD / CLK / D0                    38 / 39 / 40
+LED rojo / verde                         42 / 48      microSD detección de tarjeta                   41
+USB nativo D− / D+                       19 / 20      UART0 (puntos de prueba)                    43 / 44
+Botón de servicio (arranque)                 0        Sin uso: arranque, flash, PSRAM        3, 45, 46, 26–37
+
+
+Tabla 5.7. Asignación de pines propuesta (pines dedicados de SPI2 verificados en ESP-IDF 5.4: CS 10, MOSI
+  11, CLK 12; MISO no se usa). La pantalla se reinicia por comando de software y con la red de reinicio del
+  encendido; un táctil futuro será capacitivo por I2C. MENÚ (GPIO47) es además el pin de recuperación de
+                                 fábrica del cargador de arranque (Capítulo 6).
+
+Los pulsadores usan pull-up interno, antirrebote por software (Capítulo 4) y diodos TVS.
+Durante el reinicio del ESP32-S3 sus pines quedan en alta impedancia: POWER_HOLD
+lleva un pull-down y la línea del pulsador de encendido mantiene el MOSFET conduciendo
+mientras se presiona, de modo que el equipo arranca aunque el ESP32 todavía no haya
+tomado el control. Es la decisión D5.6.
+
+5.7 Circuito impreso, térmica y gabinete
+Circuito impreso
+ • Cuatro capas (D5.7): señales / masa / alimentación / señales, con plano de masa
+   continuo bajo el módulo, las pistas rápidas y el riel del micrófono. Se diseña con las
+   reglas del fabricante elegido (ancho y separación mínimos, vías) y con un panel para
+   el lote de prototipos.
+ • Antena: el módulo va en el borde de la placa, con la zona libre de cobre que indica
+   su hoja de datos [2], en el extremo opuesto al vástago.
+ • Desacople y reserva: el escalón de corriente del Wi-Fi (≈ 350 mA) durante el tiempo
+   de respuesta del LDO (≈ 10 µs) con una caída admitida de 100 mV requiere C ≥ ΔI ·
+   Δt / ΔV ≈ 35 µF; se colocan 47 µF + 10 µF + 100 nF junto al módulo. El pin EN del
+   módulo lleva la red RC de la guía de diseño (10 kΩ, 1 µF) para que el arranque ocurra
+   con la alimentación estable.
+ • Protección: diodos TVS en VBUS, D+/D−, CC1/CC2, pulsadores y las líneas del
+   vástago.
+ • Prueba y depuración: puntos de prueba en VSYS, 3V3_D, 3V3_MIC, BCLK, WS, SD
+   y UART0; programación por el USB nativo del ESP32-S3 (USB-Serial/JTAG), sin
+   conversor USB-UART.
+
+Térmica
+El caso peor no es la batería llena sino el USB conectado: la salida del cargador sube a
+4,4 V y el LDO disipa (4,4 − 3,3) V × 231 mA ≈ 254 mW. El TLV75733P va en SOT-23-5
+(231 °C/W en placa JEDEC, hoja de datos SBVS322C): sube ≈ 59 °C, y con 40 °C dentro
+del gabinete la juntura llega a ≈ 99 °C, contra 125 °C admitidos. La versión de 2 × 2 mm (≈
+100 °C/W) daría 25 °C, pero no tiene stock en el armador; los planos internos de la placa
+bajan además la cifra JEDEC. PU-HW-06 mide la temperatura del LDO con USB
+conectado. El cargador disipa (5 V − V_bat) · I_carga + (5 V − 4,4 V) · I_sistema: entre 1,7
+W (celda a 3,0 V) y 0,9 W (celda a 4,0 V). Con 44,5 °C/W su juntura sube entre 76 y 40
+°C; al principio de una carga profunda puede actuar su regulación térmica (125 °C), lo que
+alarga la carga y obliga a confirmar el tiempo en EN-07. Elegir ISET = 0,8 A en lugar de 1
+A reduce esa disipación.
+Balance del gabinete: con ≈ 424 cm² de superficie y un coeficiente de convección natural
+de ≈ 6 W/m²K, la resistencia térmica es de ≈ 3,9 K/W. Cargando y midiendo a la vez se
+disipan ≈ 2,1 W, lo que eleva el interior ≈ 8 °C de media. Con 35 °C de ambiente, el
+interior rondaría 43 °C, cerca del límite habitual de carga de una celda Li-ion (≈ 45 °C): el
+termistor NTC detiene la carga si se supera, y la celda se ubica lejos del cargador. PU-
+HW-06 verifica el caso combinado.
+Gabinete, masa y apilado
+
+
+
+
+ Figura 5.4. Concepto mecánico: vista frontal y lateral, con el vástago, la antena, la batería y los conectores.
+              Los 160 mm corresponden al cuerpo; el vástago desmontable agrega ≈ 100 mm.
+
+       Apilado (espesor)                mm                             Masa                              g
+Pared frontal                           2,0         Celda 18650 3000 mAh                                47
+Módulo TFT                              4,0         Portapila                                            6
+PCB                                     1,6         PCB con componentes                                 25
+Componentes y holgura                   3,0         Pantalla                                            30
+Portapila con celda                     21,0        Gabinete PETG (paredes de 2 mm)                     105
+Pared trasera                           2,0         Vástago, placa satélite y cable                     20
+                                                    Pulsadores, tornillos y tapas                       15
+Total                                33,6 (≤ 35)    Total                                           248 (≤ 350)
+
+
+                      Tabla 5.8. Apilado en espesor y presupuesto de masa estimados.
+
+Decisión D5.8: gabinete prototipo impreso en 3D (PETG), con portapila accesible desde
+una tapa, placa fijada en cuatro puntos para resistir la caída de RD-13, tapas de goma
+sobre la microSD y el USB-C, rosca de 1/4" para trípode y vástago desmontable. No se
+esperan problemas por la humedad de uso (25 a 80 % sin condensación); los 5 min de
+estabilización térmica de CU-01 cubren la deriva de sensibilidad del micrófono al pasar del
+estuche a la cabina.
+
+5.8 Análisis de modos de falla
+La Tabla 5.9 resume un FMEA cualitativo de los modos de falla más probables del
+hardware, con severidad (S) y ocurrencia (O) en escala Alta / Media / Baja, la medida que
+los mitiga y la prueba que la verifica.
+        Modo de falla                     Efecto            S   O                  Mitigación                   Verificación
+Celda invertida en el            Daño del cargador y                 Dos N-MOSFET en el retorno;
+                                                            A   M                                            PU-HW-08
+portapila                        del sistema                         marcado en el portapila
+                                                                     Corte del firmware a 3,50 V y
+Descarga profunda de la          Celda degradada o                                                           PU-HW-03, PU-HW-
+                                                            A   M    apagado por enclavamiento;
+celda                            inservible                                                                  04
+                                                                     protección de la celda
+Carga fuera de la ventana        Degradación o riesgo                NTC en TS; ISET = 0,8 A; celda
+                                                            A   B                                            PU-HW-06
+de temperatura                   en la celda                         lejos del cargador
+                                                                     Reserva de 57 µF; corte con
+Caída de tensión por picos       Reinicio o datos                                                            PU-HW-01, PU-HW-
+                                                           M    M    margen; detector de caída de
+del Wi-Fi                        corruptos                                                                   02
+                                                                     tensión
+                                                                     /PGOOD y detector de caída de
+Corte de alimentación            Sesión corrupta (RD-
+                                                           M    B    tensión; cierre de archivos (Capítulo   EN-08
+durante una escritura            09)
+                                                                     4)
+Descarga electrostática en el    Daño del micrófono o                TVS en todas las líneas externas;
+                                                            A   M                                            PU-HW-09
+vástago o el USB                 del ESP32                           malla a masa
+                                                                     Modo USB500 por defecto; aviso
+Fuente USB débil                 Carga lenta                B   A                                            PU-HW-05
+                                                                     del tiempo estimado
+Interferencia de RF en el                                            Filtros RF, malla en ambos
+                                 Piso de ruido elevado     M    M                                            EN-09
+micrófono                                                            extremos, antena opuesta
+Vástago desconectado o                                               Detección por plazo de lectura I2S
+                                 Sin datos de audio        M    M                                            PU-HW-07
+cable cortado                                                        (Capítulo 4) y aviso
+
+
+
+                                Tabla 5.9. Análisis de modos de falla y efectos (cualitativo).
+
+
+5.9 Costo, normativa y seguridad
+                   Ítem                                  USD                         Ítem                               USD
+Módulo ESP32-S3-WROOM-1 N16R8                              5     Celda 18650 3000 mAh protegida + portapila             11,5
+ICS-43434 + placa satélite                                 5     microSD (zócalo + tarjeta)                              6
+Pantalla TFT de 2,8 in SPI                                 9     Pulsadores, LED, conectores                             4
+BQ24074 + LDO + LP5907                                     4     Pasivos y diodos TVS                                    5
+Comparador, MOSFET y NTC                                  2,5    Gabinete PETG, vástago y cable                          12
+RTC con cristal                                            2     PCB de 4 capas (parte del lote de 5)                    20
+                                                                 Total aproximado                                       ≈ 86
+
+
+ Tabla 5.10. Costo estimado de materiales por prototipo, sin envío ni impuestos; dentro de la estimación del
+                        anteproyecto (≈ USD 100, que incluía la placa de desarrollo).
+
+                Norma                                                       Aplicación al prototipo
+IEC 61010-1 (seguridad de equipos de                Equipo de baja tensión a batería: temperatura de las superficies,
+medición)                                           resistencia mecánica, marcado
+                                                    Celda comercial certificada, con protección; el equipo respeta su
+IEC 62133-2 y UN 38.3 (baterías de litio)           ventana de carga (NTC) y su corriente máxima; transporte de la celda
+                                                    según UN 38.3
+                                                    Fuera del alcance certificar; se aplican buenas prácticas y una prueba
+IEC 61326-1 (compatibilidad                         informal de descarga electrostática (PU-HW-09, niveles de referencia
+electromagnética)                                   ±4 kV por contacto y ±8 kV por aire de IEC 61000-4-2) y de cercanía
+                                                    de un teléfono móvil
+                                                    El módulo trae certificaciones de origen; la homologación local queda
+Radio (ENACOM)
+                                                    fuera del alcance del prototipo
+RoHS                                                Componentes y soldadura sin plomo
+
+
+                             Tabla 5.11. Normas aplicables y alcance dentro del prototipo.
+5.10 Plan de verificación
+       ID                           Procedimiento                          Criterio de aceptación                   Verifica
+                   Puesta en marcha: tensiones de VSYS, 3V3_D
+                   y 3V3_MIC; rizado en el VDD del micrófono          Tensiones ±3 %; rizado ≤ 1 mVpp
+PU-HW-01                                                                                                     D5.5 · RD-03
+                   con el Wi-Fi transmitiendo (osciloscopio con       (el criterio funcional es EN-09)
+                   promediado y ancho de banda limitado)
+                   Consumo por modo con amperímetro de                ±20 % del presupuesto, o               D5.1, D5.2 · RD-
+PU-HW-02
+                   registro                                           presupuesto actualizado                08
+                                                                      ≤ 100 µA (esperado ≈ 12,65 µA);
+                   Corriente de batería con el equipo apagado;
+PU-HW-03                                                              apagado real al liberar                D5.4 · RD-12
+                   apagado por firmware
+                                                                      POWER_HOLD
+                   Lectura de batería frente a multímetro entre 3,0   Error ≤ 30 mV; corte a 3,50 ± 0,05     D5.1 · CU-02 ·
+PU-HW-04
+                   y 4,2 V; disparo del corte                         V con carga                            RD-12
+                   Carga con fuentes por defecto, de 1,5 A y de 3     Modo correcto sin el ESP32;
+PU-HW-05                                                                                                     D5.3 · RD-08
+                   A, con el equipo apagado y encendido               carga ≤ 4 h con fuente ≥ 1,5 A
+                                                                      Superficies accesibles ≤ 45 °C;
+                   Carga y medición simultáneas a 35 °C de
+PU-HW-06                                                              NTC operativa; tiempo de carga         D5.3, D5.7
+                   ambiente
+                                                                      registrado
+                                                                      Sin sobrepicos que crucen
+                   Integridad de BCLK, WS y SD en el extremo
+PU-HW-07                                                              umbrales; 0 errores en 1 h;            D5.5
+                   del vástago; desconexión del vástago
+                                                                      desconexión detectada
+                   Inserción invertida de la celda (con fuente
+PU-HW-08                                                              Sin daño ni consumo apreciable         D5.4
+                   limitada en corriente)
+                   Descarga electrostática informal en conectores,    Sin daño; sin reinicio; efecto en el
+PU-HW-09                                                                                                     D5.7 · EMC
+                   pulsadores y vástago; teléfono móvil a 10 cm       piso ≤ 1 dB
+                   Piso de ruido en recinto aislado; con Wi-Fi
+EN-02 / EN-09                                                         Ver anteproyecto                       RD-03
+                   activo e inactivo y con USB conectado
+EN-07 / EN-                                                                                                  RD-08, RD-12,
+                   Autonomía y carga; almacenamiento; caída           Ver anteproyecto
+12 / EN-13                                                                                                   RD-13
+
+
+                    Tabla 5.12. Pruebas de hardware y ensayos del anteproyecto relacionados.
+
+
+5.11 Conclusiones y decisiones
+  ID                          Decisión                                     Justificación                     Verificación
+                                                              Sin rizado PFM ni emisión; 94 % de
+            LDO 3,3 V (≥ 600 mA); corte del firmware con                                                PU-HW-02, PU-HW-
+D5.1                                                          carga utilizable; buck-boost solo +8
+            VSYS ≤ 3,50 V                                                                               04
+                                                              %
+            Celda 18650 de 3000 mAh protegida, en             8,7 h en el peor caso al fin de vida;
+D5.2                                                                                                    EN-07
+            portapila                                         reemplazable
+            BQ24074: ISET 0,8 A, ILIM 1,36 A, modo por        Carga en 3,6 h sin depender del           PU-HW-05, PU-HW-
+D5.3
+            comparador de CC, NTC en TS                       ESP32; ventana de temperatura             06
+            Conmutador con enclavamiento
+                                                              Apagado comandable (12,65 µA);            PU-HW-03, PU-HW-
+D5.4        (POWER_HOLD); protección de polaridad;
+                                                              celda reemplazable segura                 08
+            divisor sobre BAT
+            Riel dedicado al micrófono; placa satélite con
+                                                              Rizado ≈ 75 µVpp frente a 15 mVpp         PU-HW-01, PU-HW-
+D5.5        cable apantallado, filtros RF y malla en ambos
+                                                              admisibles                                07, EN-09
+            extremos
+            Pines sin arranque, PSRAM ni ADC2; estados
+D5.6                                                          Arranque fiable; sin realimentación       Inspección
+            definidos con el ESP32 apagado o en reinicio
+            PCB de 4 capas; LDO en SOT-23-5 (T_J ≈ 99
+                                                                                                        PU-HW-06, PU-HW-
+D5.7        °C en el peor caso); antena opuesta al            EMC, radio y térmica
+                                                                                                        09
+            micrófono; TVS
+            Gabinete PETG, vástago desmontable de ≈ 100
+D5.8                                                          33,6 mm y 248 g; RD-13                    EN-05, EN-13
+            mm, fijación para caída
+                     Tabla 5.13. Decisiones de diseño del capítulo y su verificación.
+
+Pendientes
+ • Medir los consumos reales del ESP32-S3 en modo punto de acceso (PU-HW-02): son
+   el principal riesgo para el margen de RD-08.
+ • Medir la corriente de la retroiluminación del MSP2807 a 3,3 V y fijar en el firmware el
+   límite de brillo (Anexo A).
+ • Confirmar en las hojas de datos la condición de la PSR del ICS-43434.
+ • Revisar el esquemático y el PCB en KiCad (E4, borradores en hw/kicad/) y
+   documentarlos en este capítulo. El primer prototipo usa un módulo comercial con el
+   ICS-43434.
+
+Historial de revisión
+  Versión                                                  Cambios
+0.1         Borrador inicial.
+            Revisión con tres revisores independientes (técnico de hardware, trazabilidad y evaluador
+            académico): apagado comandable por enclavamiento; selección de corriente de carga por
+            comparador de CC con el equipo apagado; ISET frente a ILIM; salida del cargador a 4,4 V con USB
+            y su efecto térmico; balance térmico del gabinete; NTC y protección de polaridad; consumo del
+0.2         ESP32-S3 más conservador y celda de 3000 mAh; resistencia serie completa y corte a 3,50 V con
+            criterio corregido; divisor sobre BAT; estados de los pines con el ESP32 apagado; diagrama de
+            hardware por bloques; FMEA; masa y apilado; pull-down de SD, filtros RF y malla; normativa
+            ampliada; pruebas PU-HW-08 y PU-HW-09. Decisiones propagadas al anteproyecto, al anexo de
+            Ingeniería de Software v0.4 y al Capítulo 4. Registro: revision_egm/registro_cap5_v0.2.md.
+            Alineación con el Capítulo 6: RTC I2C con respaldo desde la celda (Figura 5.1, Tablas 5.3 y 5.10);
+            GPIO13 y GPIO21 como I2C, pantalla reiniciada por comando y MENÚ como pin de recuperación
+0.2.1
+            de fábrica; ≈ 7 mA de transmisión en el presupuesto: peor caso de 8,7 h; consumo apagado ≈ 12,65
+            µA.
+            Ajustes al capturar el esquemático: polaridad con dos N-MOSFET en el retorno; comparador de CC
+0.2.2       doble alimentado desde VBUS; ILIM de 1,36 A; temporizador de carga de 7,5 h; NTC con B = 3950;
+            respaldo del RTC habilitado por firmware. Figura 5.2 actualizada.
+            Anexo A con los gráficos de consumo y autonomía; pantalla MSP2807 y límite de brillo. LDO
+0.2.3       TLV75733P en SOT-23-5 (la versión WSON no tiene stock en el armador): D5.7 y sección Térmica
+            actualizadas.
+
+
+
+
+Referencias del capítulo
+[1] Espressif Systems. ESP32-S3 Series Datasheet y ESP32-S3 Technical Reference Manual.
+[2] Espressif Systems. ESP32-S3-WROOM-1 / WROOM-1U Datasheet y ESP32-S3 Hardware
+Design Guidelines.
+[3] TDK InvenSense. ICS-43434 Multi-Mode Microphone with I2S Digital Output — Data Sheet, rev.
+1.2.
+[4] Texas Instruments. LP5907 250-mA Ultra-Low-Noise Low-IQ LDO — Data Sheet.
+[5] Texas Instruments. BQ2407x 1.5-A USB-Friendly Li-Ion Battery Charger and Power-Path
+Management IC — Data Sheet.
+[6] TDK InvenSense. Recommendations for Mounting and Connecting InvenSense Bottom-Ported
+MEMS Microphones (nota de aplicación).
+[7] USB Implementers Forum. Universal Serial Bus Type-C Cable and Connector Specification.
+[8] Ott, H. W. Electromagnetic Compatibility Engineering. Wiley, 2009.
+[9] Texas Instruments. TPS63802 2-A High-Current Buck-Boost Converter — Data Sheet
+(alternativa evaluada).
+[10] IEC 61010-1, IEC 61326-1, IEC 61000-4-2, IEC 62133-2 y Naciones Unidas, Manual de
+Pruebas y Criterios, sección 38.3.
+[11] Horowitz, P.; Hill, W. The Art of Electronics, 3.ª ed. Cambridge University Press, 2015.
+[12] Bogatin, E. Signal and Power Integrity — Simplified, 3.ª ed. Prentice Hall, 2018.
+[13] Micro Crystal. RV-3028-C7 Extreme Low Power Real-Time Clock Module — Application
+Manual.
+[14] LCDwiki. MSP2807, 2.8inch SPI Module ILI9341: ficha, plano y especificación del panel QD-
+TFT2803.
+Anexo A. Consumo y autonomía estimados
+Los gráficos resumen el presupuesto de consumo y la autonomía de la sección 5.4. Son
+cálculos con consumos supuestos, que se reemplazan por mediciones en PU-HW-02 y
+EN-07.
+
+
+
+
+Figura A.1. Arriba: autonomía con una celda 18650 de 3000 mAh, frente a las 8 h de RD-08. Abajo: consumo
+                                      por componente en cada modo.
+
+
+
+
+ Figura A.2. Autonomía en el peor caso (fin de vida, 10 °C) según el consumo del ESP32-S3, con 40 mA de
+                                              retroiluminación.
+
+Margen. El peor caso da 8,7 h. Si el ESP32-S3 consume ≈ 21 mA más que los 170 mA
+supuestos, la autonomía baja de 8 h.
+Límite de brillo. La pantalla elegida es el módulo MSP2807. La especificación de su
+panel indica 60 mA de retroiluminación a pleno brillo [14], más que los 40 mA del
+presupuesto. Con 60 mA permanentes el peor caso queda en 8,0 h, sin margen. Por eso
+el firmware limita la retroiluminación, por PWM, a un promedio de 40 mA. El valor del
+PWM se fija midiendo la corriente con el módulo alimentado a 3,3 V.
+

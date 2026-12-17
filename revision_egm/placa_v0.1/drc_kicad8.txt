@@ -1,0 +1,29 @@
+** Drc report for decibelimetro.kicad_pcb **
+** Created on 2026-12-17T12:53:36-0300 **
+
+** Found 5 DRC violations **
+[lib_footprint_mismatch]: Footprint 'ESP32-S3-WROOM-1' does not match copy in library 'RF_Module'.
+    Local override; warning
+    @(92.0000 mm, 163.2000 mm): Footprint U8
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(132.0000 mm, 176.0000 mm): Segment on Edge.Cuts
+    @(82.8000 mm, 176.1000 mm): Segment on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(132.0000 mm, 176.0000 mm): Segment on Edge.Cuts
+    @(101.2000 mm, 176.1000 mm): Segment on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(132.0000 mm, 30.0000 mm): Segment on Edge.Cuts
+    @(130.3500 mm, 150.3000 mm): Segment on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(132.0000 mm, 30.0000 mm): Segment on Edge.Cuts
+    @(130.3500 mm, 159.7000 mm): Segment on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
