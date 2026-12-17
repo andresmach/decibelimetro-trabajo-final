@@ -44,7 +44,7 @@
 "U2","TLV7042DGKR","Package_SO:MSOP-8_3x3mm_P0.65mm","1"
 "U3","LM4040-2.5","Package_TO_SOT_SMD:SOT-23","1"
 "U4","BQ24074RGTR","Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm","1"
-"U5","TLV75733PDRVR","Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm","1"
+"U5","TLV75733PDBVR","Package_TO_SOT_SMD:SOT-23-5","1"
 "U6","LP5907MFX-3.3","Package_TO_SOT_SMD:SOT-23-5","1"
 "U7","RV-3028-C7","Package_SON:MicroCrystal_C7_SON-8_1.5x3.2mm_P0.9mm","1"
 "U8","ESP32-S3-WROOM-1-N16R8","RF_Module:ESP32-S3-WROOM-1","1"

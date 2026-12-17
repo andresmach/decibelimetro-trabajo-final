@@ -35,7 +35,9 @@ trae vías de 0,2 mm. Celda, 1,2 mm; entrada USB, 0,6 mm; salida del cargador, 0
 3. **Disipación del cargador:** 4 vías térmicas al plano de masa; medir la temperatura (PU-HW-06).
 4. **Pista del I2S:** ≈ 125 mm dentro de la placa, más el cable del vástago. Verificar la señal (PU-HW-07).
 5. **USB D+/D−:** 18 mm, trazados en paralelo sin cálculo de impedancia (USB de 12 Mbit/s).
-6. **Vías bajo el pad del cargador y del LDO:** preguntar al fabricante si las tapa.
+6. **Vías bajo el pad del cargador:** preguntar al fabricante si las tapa.
+7. **LDO U5 en SOT-23-5 (17/12/2026):** la versión WSON (TLV75733PDRVR) tenía 2 unidades en JLCPCB. Con 254 mW en el
+   peor caso la juntura llega a ≈ 99 °C (231 °C/W JEDEC, 40 °C en el gabinete). Medir en PU-HW-06.
 
 ## Regenerar
 

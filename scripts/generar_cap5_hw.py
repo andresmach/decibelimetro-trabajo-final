@@ -337,8 +337,10 @@ add([H1('5.7 Circuito impreso, térmica y gabinete'),
        'USB nativo del ESP32-S3 (USB-Serial/JTAG), sin conversor USB-UART.'),
      H2('Térmica'),
      P('El caso peor no es la batería llena sino el **USB conectado**: la salida del cargador sube a 4,4 V y el LDO '
-       'disipa (4,4 − 3,3) V × 231 mA ≈ 254 mW. En SOT-89 o DFN (≈ 90 °C/W) eso significa 23 °C sobre el ambiente; '
-       'en SOT-23-5 serían ≈ 60 °C, por eso se descarta ese encapsulado. El cargador disipa (5 V − V_bat) · I_carga '
+       'disipa (4,4 − 3,3) V × 231 mA ≈ 254 mW. El TLV75733P va en SOT-23-5 (231 °C/W en placa JEDEC, hoja de datos '
+       'SBVS322C): sube ≈ 59 °C, y con 40 °C dentro del gabinete la juntura llega a ≈ 99 °C, contra 125 °C admitidos. '
+       'La versión de 2 × 2 mm (≈ 100 °C/W) daría 25 °C, pero no tiene stock en el armador; los planos internos de la '
+       'placa bajan además la cifra JEDEC. PU-HW-06 mide la temperatura del LDO con USB conectado. El cargador disipa (5 V − V_bat) · I_carga '
        '+ (5 V − 4,4 V) · I_sistema: entre 1,7 W (celda a 3,0 V) y 0,9 W (celda a 4,0 V). Con 44,5 °C/W su juntura '
        'sube entre 76 y 40 °C; al principio de una carga profunda puede actuar su regulación térmica (125 °C), lo '
        'que alarga la carga y obliga a confirmar el tiempo en EN-07. Elegir ISET = 0,8 A en lugar de 1 A reduce '
@@ -465,7 +467,7 @@ add([H1('5.11 Conclusiones y decisiones'),
           'extremos', 'Rizado ≈ 75 µVpp frente a 15 mVpp admisibles', 'PU-HW-01, PU-HW-07, EN-09'],
          ['D5.6', 'Pines sin arranque, PSRAM ni ADC2; estados definidos con el ESP32 apagado o en reinicio',
           'Arranque fiable; sin realimentación', 'Inspección'],
-         ['D5.7', 'PCB de 4 capas; LDO en SOT-89/DFN; antena opuesta al micrófono; TVS', 'EMC, radio y térmica',
+         ['D5.7', 'PCB de 4 capas; LDO en SOT-23-5 (T_J ≈ 99 °C en el peor caso); antena opuesta al micrófono; TVS', 'EMC, radio y térmica',
           'PU-HW-06, PU-HW-09'],
          ['D5.8', 'Gabinete PETG, vástago desmontable de ≈ 100 mm, fijación para caída', '33,6 mm y 248 g; RD-13',
           'EN-05, EN-13']],
@@ -497,7 +499,8 @@ add([H1('5.11 Conclusiones y decisiones'),
          ['0.2.2', 'Ajustes al capturar el esquemático: polaridad con dos N-MOSFET en el retorno; comparador de CC doble '
           'alimentado desde VBUS; ILIM de 1,36 A; temporizador de carga de 7,5 h; NTC con B = 3950; respaldo del RTC '
           'habilitado por firmware. Figura 5.2 actualizada.'],
-         ['0.2.3', 'Anexo A con los gráficos de consumo y autonomía; pantalla MSP2807 y límite de brillo.']],
+         ['0.2.3', 'Anexo A con los gráficos de consumo y autonomía; pantalla MSP2807 y límite de brillo. LDO TLV75733P en SOT-23-5 '
+          '(la versión WSON no tiene stock en el armador): D5.7 y sección Térmica actualizadas.']],
         [1100, 7737], size=17),
      H1('Referencias del capítulo'),
      *[P(r, size=20, align='left') for r in [

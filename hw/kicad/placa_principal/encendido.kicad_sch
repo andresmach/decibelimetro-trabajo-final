@@ -1368,7 +1368,7 @@
 				)
 			)
 		)
-	) (symbol "Regulator_Linear:TLV75733PDRV"
+	) (symbol "Regulator_Linear:TLV75733PDBV"
 		(pin_names
 			(offset 0.254)
 		)
@@ -1383,7 +1383,7 @@
 				)
 			)
 		)
-		(property "Value" "TLV75733PDRV"
+		(property "Value" "TLV75733PDBV"
 			(at 0 5.715 0)
 			(effects
 				(font
@@ -1392,7 +1392,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
 			(at 0 8.255 0)
 			(effects
 				(font
@@ -1411,7 +1411,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, WSON6"
+		(property "Description" "1A Low IQ Small Size Low Dropout Voltage Regulator, Fixed Output 3.3V, SOT-23-5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1429,7 +1429,7 @@
 				(hide yes)
 			)
 		)
-		(property "ki_fp_filters" "WSON*1EP*2x2mm*P0.65mm*"
+		(property "ki_fp_filters" "SOT?23*"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1438,7 +1438,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "TLV75733PDRV_0_1"
+		(symbol "TLV75733PDBV_0_1"
 			(rectangle
 				(start -5.08 4.445)
 				(end 5.08 -5.08)
@@ -1451,11 +1451,11 @@
 				)
 			)
 		)
-		(symbol "TLV75733PDRV_1_1"
-			(pin power_out line
-				(at 7.62 2.54 180)
+		(symbol "TLV75733PDBV_1_1"
+			(pin power_in line
+				(at -7.62 2.54 0)
 				(length 2.54)
-				(name "OUT"
+				(name "IN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1463,24 +1463,6 @@
 					)
 				)
 				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 5.08 0 180)
-				(length 2.54) hide
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1498,7 +1480,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1516,7 +1498,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1525,7 +1507,7 @@
 				)
 			)
 			(pin no_connect line
-				(at 5.08 -2.54 180)
+				(at 5.08 0 180)
 				(length 2.54) hide
 				(name "NC"
 					(effects
@@ -1534,7 +1516,7 @@
 						)
 					)
 				)
-				(number "5"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1542,35 +1524,17 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at -7.62 2.54 0)
+			(pin power_out line
+				(at 7.62 2.54 180)
 				(length 2.54)
-				(name "IN"
+				(name "OUT"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 0 -7.62 90)
-				(length 2.54) hide
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2459,15 +2423,15 @@
 (rectangle (start 12 106) (end 142 206) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid "bbe0cf0c-5c74-5719-9aaf-ae009d9c9902"))
 (text "Regulador digital 3,3 V" (exclude_from_sim no) (at 14 108 0) (effects (font (size 2 2) (bold yes)) (justify left top)) (uuid "fc6d2c61-556f-5ef9-b535-7e78086a610c"))
 (text "Caída ≈ 0,2 V a 450 mA (escalada de 0,475 V máx. a 1 A)." (exclude_from_sim no) (at 14 200.8 0) (effects (font (size 1.3 1.3)) (justify left top)) (uuid "7e84e5f7-44a4-52f7-be3c-4d3ce48a3c37"))
-(symbol (lib_id "Regulator_Linear:TLV75733PDRV") (at 72.39 134.62 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "819096a3-21cd-5823-b367-d28e3ddc588d") (property "Reference" "U5" (at 64.77 125.58 0) (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "TLV75733PDRVR" (at 64.77 127.78 0) (effects (font (size 1.1 1.1)) (justify left))) (property "Footprint" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm" (at 72.39 134.62 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 72.39 134.62 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e325439d-4558-515d-9976-8d2e9854d373")) (pin "2" (uuid "ef371e66-b943-56ac-a1ca-da84e3a4101f")) (pin "3" (uuid "d24b5459-05e0-5e08-b9bd-ea28154b7fc6")) (pin "4" (uuid "9a918164-dec0-5447-a970-b1755907907d")) (pin "5" (uuid "0774590a-1b94-58e4-b3e3-b661ac7ec3bb")) (pin "6" (uuid "f4223f40-403d-5c0b-8394-87bee4e4dd6a")) (pin "7" (uuid "730180a3-ad9d-538e-ae85-287f9a1bf2e0")) (instances (project "decibelimetro" (path "/2c59a29d-e4e1-5333-8c6b-c4382afdaa04/09151d4d-fa98-5978-bc7e-e335850acf22" (reference "U5") (unit 1)))))
-(wire (pts (xy 80.01 132.08) (xy 82.55 132.08)) (stroke (width 0) (type default)) (uuid "fa48fbe2-d8dc-5df3-9486-658da6d06755"))
-(global_label "3V3_D" (shape passive) (at 82.55 132.08 0) (effects (font (size 1.1 1.1)) (justify left)) (uuid "259de8b5-53a5-530c-91ec-4b844e8889df"))
+(symbol (lib_id "Regulator_Linear:TLV75733PDBV") (at 72.39 134.62 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "819096a3-21cd-5823-b367-d28e3ddc588d") (property "Reference" "U5" (at 64.77 125.58 0) (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "TLV75733PDBVR" (at 64.77 127.78 0) (effects (font (size 1.1 1.1)) (justify left))) (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" (at 72.39 134.62 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 72.39 134.62 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "e325439d-4558-515d-9976-8d2e9854d373")) (pin "2" (uuid "ef371e66-b943-56ac-a1ca-da84e3a4101f")) (pin "3" (uuid "d24b5459-05e0-5e08-b9bd-ea28154b7fc6")) (pin "4" (uuid "9a918164-dec0-5447-a970-b1755907907d")) (pin "5" (uuid "0774590a-1b94-58e4-b3e3-b661ac7ec3bb")) (instances (project "decibelimetro" (path "/2c59a29d-e4e1-5333-8c6b-c4382afdaa04/09151d4d-fa98-5978-bc7e-e335850acf22" (reference "U5") (unit 1)))))
+(wire (pts (xy 64.77 132.08) (xy 62.23 132.08)) (stroke (width 0) (type default)) (uuid "fa48fbe2-d8dc-5df3-9486-658da6d06755"))
+(global_label "VSYS" (shape passive) (at 62.23 132.08 180) (effects (font (size 1.1 1.1)) (justify right)) (uuid "259de8b5-53a5-530c-91ec-4b844e8889df"))
 (wire (pts (xy 72.39 142.24) (xy 72.39 144.78)) (stroke (width 0) (type default)) (uuid "ec79f85d-9c78-5ea3-b4bc-0918d360e461"))
 (symbol (lib_id "power:GND") (at 72.39 144.78 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "57583ecb-dbe4-57a0-996f-2c919a957fe3") (property "Reference" "#PWRE05" (at 74.59 143.68 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (property "Value" "GND" (at 74.59 146.08 0) (effects (font (size 1.1 1.1)) (justify left) (hide yes))) (property "Footprint" "" (at 72.39 144.78 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 72.39 144.78 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "ec30471b-08ed-5416-a177-12dba714e2bf")) (instances (project "decibelimetro" (path "/2c59a29d-e4e1-5333-8c6b-c4382afdaa04/09151d4d-fa98-5978-bc7e-e335850acf22" (reference "#PWRE05") (unit 1)))))
 (wire (pts (xy 64.77 134.62) (xy 62.23 134.62)) (stroke (width 0) (type default)) (uuid "8c83f528-ef35-5b08-82f1-4144bc930c7e"))
 (global_label "VSYS" (shape passive) (at 62.23 134.62 180) (effects (font (size 1.1 1.1)) (justify right)) (uuid "b33c1a8f-46b5-5ae5-a3f9-3ec0c04e91e8"))
-(wire (pts (xy 64.77 132.08) (xy 62.23 132.08)) (stroke (width 0) (type default)) (uuid "b2337d37-e2fe-5020-9d6a-0b0e41419f3a"))
-(global_label "VSYS" (shape passive) (at 62.23 132.08 180) (effects (font (size 1.1 1.1)) (justify right)) (uuid "e36d1a54-bcb4-58f4-884f-e2e41b214658"))
+(wire (pts (xy 80.01 132.08) (xy 82.55 132.08)) (stroke (width 0) (type default)) (uuid "b2337d37-e2fe-5020-9d6a-0b0e41419f3a"))
+(global_label "3V3_D" (shape passive) (at 82.55 132.08 0) (effects (font (size 1.1 1.1)) (justify left)) (uuid "e36d1a54-bcb4-58f4-884f-e2e41b214658"))
 (symbol (lib_id "Device:C") (at 35.56 166.37 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "bd98be68-dce3-56e5-8124-ee90dc407288") (property "Reference" "C8" (at 37.76 165.27 0) (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "10u 10V" (at 37.76 167.67 0) (effects (font (size 1.1 1.1)) (justify left))) (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 35.56 166.37 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "" (at 35.56 166.37 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "ca3261f3-4db6-578a-83f4-b92de6d4c6de")) (pin "2" (uuid "0d47272a-eb98-5b7d-83d2-4ab6c8532c55")) (instances (project "decibelimetro" (path "/2c59a29d-e4e1-5333-8c6b-c4382afdaa04/09151d4d-fa98-5978-bc7e-e335850acf22" (reference "C8") (unit 1)))))
 (wire (pts (xy 35.56 162.56) (xy 35.56 160.02)) (stroke (width 0) (type default)) (uuid "ceaaea08-dbd3-59fa-9a25-2235a333756e"))
 (global_label "VSYS" (shape passive) (at 35.56 160.02 0) (effects (font (size 1.1 1.1)) (justify left)) (uuid "fcf5f031-221c-50df-b6fe-74803a880eb1"))

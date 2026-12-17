@@ -128,10 +128,12 @@ for nombre, i_in, sistema in (('Fuente ≥ 1,5 A (ILIM = 1,5 A), equipo apagado'
 
 # ── 6) Térmica ──
 out('\n== 6) Disipación ==')
+RTH_LDO = 231.1   # °C/W: TLV757P DBV, placa JEDEC 2s2p (hoja de datos SBVS322C, tabla 5.4)
 V_OUT_USB = 4.4    # V: regulación de OUT del BQ24074 con entrada USB
 for vs, cond in ((4.2, 'batería llena, sin USB'), (V_OUT_USB, 'USB conectado (OUT = 4,4 V)')):
     p = (vs - 3.3) * tot[2] / 1000
-    out(f'LDO, {cond}, peor caso {tot[2]:.0f} mA: P = {p * 1000:.0f} mW; ΔT = {p * 90:.0f} °C (SOT-89/DFN ≈ 90 °C/W)')
+    out(f'LDO, {cond}, peor caso {tot[2]:.0f} mA: P = {p * 1000:.0f} mW; ΔT = {p * RTH_LDO:.0f} °C '
+        f'(TLV75733P en SOT-23-5, RθJA JEDEC = {RTH_LDO} °C/W) → T_J = {40 + p * RTH_LDO:.0f} °C con 40 °C dentro del gabinete')
 RTH_BQ = 44.5      # °C/W (QFN-16 con almohadilla, hoja de datos)
 for vbat in (3.0, 3.5, 4.0):
     p = (5.0 - vbat) * ISET + (5.0 - V_OUT_USB) * tot[0] / 1000

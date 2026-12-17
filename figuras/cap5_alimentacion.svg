@@ -47,7 +47,7 @@
 <circle cx="860" cy="170" r="5" fill="#6a1b9a"/>
 <rect x="900" y="100" width="220" height="100" rx="8" fill="#fff7e6" stroke="#c77700" stroke-width="2"/>
 <text x="1010.0" y="135.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">LDO 3,3 V digital</text>
-<text x="1010.0" y="156.0" font-size="12" text-anchor="middle" fill="#444" font-weight="normal">≥ 600 mA · SOT-89/DFN</text>
+<text x="1010.0" y="156.0" font-size="12" text-anchor="middle" fill="#444" font-weight="normal">TLV75733P · SOT-23-5</text>
 <text x="1010.0" y="177.0" font-size="12" text-anchor="middle" fill="#444" font-weight="normal">47 µF + 10 µF + 100 nF</text>
 <polyline points="860,150 898,150" fill="none" stroke="#6a1b9a" stroke-width="2.4"/>
 <polygon points="898,150 885.0,156.5 885.0,143.5" fill="#6a1b9a"/>

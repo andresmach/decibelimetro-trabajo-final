@@ -49,8 +49,8 @@ Fuente por defecto (USB500), equipo apagado       : I_carga =  500 mA → t ≈ 
 Fuente por defecto (USB500), equipo encendido     : I_carga =  319 mA → t ≈  8.1 h
 
 == 6) Disipación ==
-LDO, batería llena, sin USB, peor caso 231 mA: P = 208 mW; ΔT = 19 °C (SOT-89/DFN ≈ 90 °C/W)
-LDO, USB conectado (OUT = 4,4 V), peor caso 231 mA: P = 254 mW; ΔT = 23 °C (SOT-89/DFN ≈ 90 °C/W)
+LDO, batería llena, sin USB, peor caso 231 mA: P = 208 mW; ΔT = 48 °C (TLV75733P en SOT-23-5, RθJA JEDEC = 231.1 °C/W) → T_J = 88 °C con 40 °C dentro del gabinete
+LDO, USB conectado (OUT = 4,4 V), peor caso 231 mA: P = 254 mW; ΔT = 59 °C (TLV75733P en SOT-23-5, RθJA JEDEC = 231.1 °C/W) → T_J = 99 °C con 40 °C dentro del gabinete
 Cargador a 0.8 A, V_bat = 3.0 V, equipo encendido: P = 1.71 W; ΔT_J = 76 °C
 Cargador a 0.8 A, V_bat = 3.5 V, equipo encendido: P = 1.31 W; ΔT_J = 58 °C
 Cargador a 0.8 A, V_bat = 4.0 V, equipo encendido: P = 0.91 W; ΔT_J = 40 °C

@@ -43,8 +43,8 @@ POS = {
     # encendido y LDO digital
     'Q5': (49.5, 109.5, 180), 'C7': (54, 109, 0), 'R19': (54, 110.6, 0), 'R20': (49.6, 106.9, 0),
     'D5': (54.2, 106.7, 0), 'D6': (59, 106.7, 0), 'D7': (63.3, 106.7, 0), 'R22': (59, 109, 0),
-    'Q6': (45.3, 109.5, 0), 'R21': (45.3, 106.9, 0), 'U5': (46.5, 114.5, 0), 'C8': (49.4, 114.5, 270),
-    'C9': (43.7, 114.5, 270),
+    'Q6': (45.3, 109.5, 0), 'R21': (45.3, 106.9, 0), 'U5': (46.5, 114.5, 180), 'C8': (49.6, 114.5, 270),
+    'C9': (43.4, 114.5, 90),
     # riel y conector del micrófono (J4 en la cara trasera)
     'R23': (53, 14.3, 180), 'C10': (53, 11, 270), 'U6': (49.4, 11, 180), 'C11': (46, 11, 270),
     'FB1': (43, 13.5, 180), 'C12': (38.5, 13.5, 180),
@@ -77,7 +77,7 @@ ETIQUETAS = [('MEDIR', 12, 95.9), ('CAL', 28, 95.9), ('MENU', 44, 95.9), ('ENC.'
 
 ETIQUETAS_TP = {'TP1': 'VSYS', 'TP2': '3V3', 'TP3': '3V3M', 'TP4': 'VBAT', 'TP5': 'GND', 'TP6': 'BCLK', 'TP7': 'WS',
                 'TP8': 'SD', 'TP9': 'TX', 'TP10': 'RX', 'TP11': ''}
-SERIGRAFIA = {'J6': (16.5, 93), 'U8': (32, 133.2), 'J5': (8.8, 118), 'J1': (68, 125), 'U7': (29, 108.4), 'D12': (36, 106), 'Q8': (49, 87), 'Q4': (60.5, 75.4), 'Q3': (63.9, 80.2), 'Q6': (42.6, 110.5), 'U4': (60.3, 111.8)}
+SERIGRAFIA = {'J6': (16.5, 93), 'U8': (32, 133.2), 'J5': (8.8, 118), 'J1': (68, 125), 'U7': (29, 108.4), 'D12': (36, 106), 'Q8': (49, 87), 'Q4': (60.5, 75.4), 'Q3': (63.9, 80.2), 'Q6': (42.6, 110.5), 'U4': (60.3, 111.8), 'U5': (46.5, 112.3)}
 # pistas de potencia trazadas a mano en la cara frontal: (red, ancho, puntos)
 PISTAS = [
     ('VBAT', 1.2, [(66, 80), (69.8, 80), (69.8, 108), (69, 108.8), (63.6, 108.8), (62, 110.4), (61.05, 111.6), (61.05, 113.5)]),
@@ -85,8 +85,8 @@ PISTAS = [
     ('VBAT', 1.2, [(66, 80), (64.2, 78.2), (64.2, 75.5)]),
     ('CELDA_N', 1.2, [(66, 82.5), (65.5, 82), (61.6, 82)]),
     ('VOUT', .5, [(55.5, 113.5), (54.3, 113.5)]), ('VOUT', .8, [(54.3, 113.5), (53.45, 113.5), (53.2, 112.2), (53.2, 109), (52.75, 108.55), (50.5, 108.55)]),
-    ('VSYS', .8, [(48.5, 109.5), (48.5, 111.2), (49.4, 112.1), (49.4, 113.5)]), ('VSYS', .4, [(49.4, 113.55), (48.1, 113.85), (47.4, 113.85)]),
-    ('3V3_D', .4, [(45.6, 113.85), (44.9, 113.85)]), ('3V3_D', .8, [(44.6, 113.75), (43.7, 113.55)]), ('3V3_D', .4, [(44.9, 113.85), (44.6, 113.75)]),
+    ('VSYS', .8, [(48.5, 109.5), (48.5, 111.2), (49.6, 112.3), (49.6, 113.5)]), ('VSYS', .4, [(49.6, 113.55), (47.64, 113.55)]),
+    ('3V3_D', .6, [(45.36, 115.45), (43.4, 115.45)]),
     ('VBUS', .6, [(64.3, 122.55), (59.6, 122.55), (57.65, 120.6), (56.4, 120.6), (54.7, 118.9), (54.35, 117.7), (55.3, 116.2)]),
     ('VBUS', .3, [(55.3, 116.2), (56.25, 115.25), (56.25, 115)]),
 ]
@@ -150,14 +150,14 @@ def bajadas(b, N, fps):
     """Une cada pad SMD de GND y 3V3_D a su plano interno con una pista corta y una vía propia."""
     def pista(p, q, w, red):
         t = pn.PCB_TRACK(b); t.SetStart(p); t.SetEnd(q); t.SetWidth(w); t.SetLayer(pn.F_Cu); t.SetNet(red); t.SetLocked(True); b.Add(t)
-    for ref, pad in (('U4', '4'), ('U4', '8'), ('U5', '3')):       # directo al pad térmico
+    for ref, pad in (('U4', '4'), ('U4', '8')):       # directo al pad térmico
         q = next(x for x in fps[ref].Pads() if x.GetNumber() == pad).GetPosition()
         c = fps[ref].GetPosition()
         dx, dy = c.x - q.x, c.y - q.y
         largo = mm(.9)
         fin = pn.VECTOR2I(q.x + (largo if dx > 0 else -largo), q.y) if abs(dx) > abs(dy) else pn.VECTOR2I(q.x, q.y + (largo if dy > 0 else -largo))
         pista(q, fin, mm(.2), N('GND')); pista(fin, c, mm(.2), N('GND'))
-    sep, hecho, malos = mm(.16), {('U1', '2'), ('Q3', '2'), ('U4', '4'), ('U4', '8'), ('U5', '3'), ('U4', '17'), ('U5', '7'), ('U5', '1'), ('C9', '1'), ('C15', '1')}, []
+    sep, hecho, malos = mm(.16), {('U1', '2'), ('Q3', '2'), ('U4', '4'), ('U4', '8'), ('U4', '17'), ('U5', '5'), ('C9', '1'), ('C15', '1')}, []
     nuevas = 0
     pads = [p for f in b.GetFootprints() for p in f.Pads()]
     for red in ('GND', '3V3_D'):
@@ -286,13 +286,13 @@ def main(net, salida):
     for capa, red in ((pn.F_Cu, 'GND'), (pn.In1_Cu, 'GND'), (pn.In2_Cu, '3V3_D'), (pn.B_Cu, 'GND')):
         poligono(b, capa, N(red), todo)
     # vías térmicas del cargador y del LDO
-    for ref, des in (('U4', [(-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5)]), ('U5', [(0, -.5), (0, .5)])):
+    for ref, des in (('U4', [(-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5)]),):
         c = fps[ref].GetPosition()
         for dx, dy in des:
             v = pn.PCB_VIA(b); v.SetPosition(pn.VECTOR2I(c.x + mm(dx), c.y + mm(dy)))
             v.SetWidth(mm(0.5)); v.SetDrill(mm(0.3)); v.SetNet(N('GND')); b.Add(v)
     # 3V3_D baja al plano interno con varias vías (no con la única que pondría el ruteador)
-    for ref, pad, pts in (('C9', '1', [(42, 112.9), (42, 113.7), (42, 114.5)]),
+    for ref, pad, pts in (('C9', '1', [(42, 115.45), (42, 116.35), (42, 117.25)]),
                           ('C15', '1', [(51.1, 139.2), (52, 139.2), (52.9, 139.2)])):
         p = next(q for q in fps[ref].Pads() if q.GetNumber() == pad).GetPosition()
         for x, y in pts:
